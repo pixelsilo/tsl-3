@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Oaks · Site admin (demo)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --brand:#00374f; --accent:#a24657; --tint:#fceae0;
+  --ink:#16222a; --ink-soft:#5f6b73; --line:#e3e7ea; --line-2:#eef1f3; --bg:#f5f6f7; --surface:#fff;
+  --changed:#fff4d6; --changed-line:#e8b931; --sel:#eaf2f6; --radius:8px;
+  font-family:Inter,system-ui,sans-serif; color:var(--ink); font-size:14px;
+}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+input{font:inherit;color:inherit}
+.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* top bar */
+.top{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--brand);color:#fff}
+.top .site{display:flex;flex-direction:column;line-height:1.2}
+.top .site b{font-size:16px}.top .site small{opacity:.7;font-size:12px}
+.top .grow{flex:1}
+.top .live{display:flex;align-items:center;gap:8px;font-size:13px;opacity:.9}
+.top .live .dot{width:8px;height:8px;border-radius:50%;background:#7bd389;box-shadow:0 0 0 3px rgba(123,211,137,.25)}
+.top a,.top .tbtn{color:#fff;text-decoration:none;display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:6px;background:rgba(255,255,255,.1);font-size:13px;font-weight:600}
+.top .user{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+
+/* toolbar */
+.tools{display:flex;align-items:center;gap:10px;padding:14px 20px 10px;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:0 12px;height:40px;width:260px}
+.search input{border:0;outline:0;flex:1;background:none}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{height:40px;padding:0 12px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;gap:8px;font-weight:500;white-space:nowrap}
+.chip .n{color:var(--ink-soft);font-weight:600;font-variant-numeric:tabular-nums}
+.chip.on{border-color:var(--brand);background:var(--sel);box-shadow:inset 0 0 0 1px var(--brand)}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block}
+.tools .grow{flex:1}
+.ghost{height:40px;padding:0 12px;border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);display:flex;align-items:center;gap:6px;font-weight:500}
+
+/* table */
+.wrap{flex:1;overflow:auto;margin:0 20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);position:relative}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:1100px}
+th,td{border-bottom:1px solid var(--line-2);text-align:left;white-space:nowrap;height:44px;padding:0 12px}
+th{position:sticky;top:0;background:#fafbfb;z-index:2;font-size:12px;color:var(--ink-soft);font-weight:600;text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--line);user-select:none}
+th.sortable{cursor:pointer}th .ar{opacity:.5;margin-left:4px}
+th.num,td.num{text-align:right}
+tr:hover td{background:#fafcfd}
+tr.sel td{background:var(--sel)}
+td.ck,th.ck{width:44px;padding:0 0 0 16px}
+.cb{width:20px;height:20px;border:1.5px solid #b9c2c8;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;background:#fff;vertical-align:middle}
+.cb.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.cb.part{background:var(--brand);border-color:var(--brand)}
+.cb.part::after{content:"";width:10px;height:2px;background:#fff}
+.plotno{font-weight:700;font-variant-numeric:tabular-nums}
+.soft{color:var(--ink-soft)}
+td.edit{cursor:text;position:relative}
+td.edit:hover{box-shadow:inset 0 0 0 1px #c9d3d9}
+td.changed{background:var(--changed)!important;box-shadow:inset 3px 0 0 var(--changed-line)}
+td.focus{box-shadow:inset 0 0 0 2px var(--brand)!important}
+td input.cell{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);border:0;outline:2px solid var(--brand);border-radius:4px;padding:0 9px;text-align:right;font-variant-numeric:tabular-nums;background:#fff}
+td.num{font-variant-numeric:tabular-nums}
+.stat{display:inline-flex;align-items:center;gap:7px;padding:5px 10px 5px 8px;border-radius:999px;background:var(--line-2);font-weight:500;font-size:13px}
+.stat .caret{opacity:.45;margin-left:2px}
+.vis{display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.vis.off{color:var(--ink-soft)}
+.rowact{opacity:0;display:flex;gap:4px;justify-content:flex-end}
+tr:hover .rowact{opacity:1}
+.iconbtn{width:32px;height:32px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-soft)}
+.iconbtn:hover{background:var(--line-2);color:var(--ink)}
+
+/* status picker (chips, not a dropdown list) */
+.pop{position:fixed;z-index:40;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.16);padding:8px;display:grid;gap:4px;min-width:220px}
+.pop button{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:6px;text-align:left;font-weight:500}
+.pop button:hover,.pop button.cur{background:var(--line-2)}
+.pop .k{margin-left:auto;color:var(--ink-soft);font-size:12px}
+.pop .h{font-size:11px;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.05em;padding:4px 12px 2px;font-weight:600}
+
+/* bottom bars */
+.bars{padding:10px 20px 14px;display:flex;flex-direction:column;gap:8px}
+.bar{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 16px;border-radius:10px;flex-wrap:wrap}
+.bar.bulk{background:var(--brand);color:#fff}
+.bar.bulk .sep{width:1px;height:26px;background:rgba(255,255,255,.2)}
+.bar.bulk button.b{height:38px;padding:0 12px;border-radius:7px;background:rgba(255,255,255,.12);display:flex;align-items:center;gap:7px;font-weight:600}
+.bar.bulk button.b:hover{background:rgba(255,255,255,.2)}
+.bar.save{background:var(--surface);border:1px solid var(--changed-line);box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.bar.save .msg{display:flex;align-items:center;gap:10px;font-weight:600}
+.bar.save .msg .sw{width:14px;height:14px;border-radius:3px;background:var(--changed);border:1px solid var(--changed-line)}
+.bar .grow{flex:1}
+.btn{height:40px;padding:0 16px;border-radius:7px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.line{border:1px solid var(--line)}
+.btn.dark{background:var(--brand);color:#fff}
+
+/* price change dialog */
+.scrim{position:fixed;inset:0;background:rgba(10,20,26,.35);z-index:30;display:none;align-items:center;justify-content:center}
+.scrim.on{display:flex}
+.dlg{background:var(--surface);border-radius:12px;width:520px;max-width:calc(100% - 40px);box-shadow:0 20px 50px rgba(0,0,0,.25);overflow:hidden}
+.dlg header{padding:18px 20px 6px}.dlg h3{margin:0;font-size:18px}
+.dlg .body{padding:10px 20px 18px;display:flex;flex-direction:column;gap:14px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{height:42px;font-weight:600;border-right:1px solid var(--line)}.seg button:last-child{border-right:0}
+.seg button.on{background:var(--brand);color:#fff}
+.amt{display:flex;align-items:center;border:1px solid var(--line);border-radius:8px;height:48px;padding:0 14px;gap:8px;font-size:18px;font-weight:600}
+.amt input{border:0;outline:0;flex:1;font-size:18px;font-weight:600;min-width:0}
+.prev{border:1px solid var(--line-2);border-radius:8px;max-height:200px;overflow:auto}
+.prev div{display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px solid var(--line-2);font-variant-numeric:tabular-nums}
+.prev div:last-child{border:0}
+.prev s{color:var(--ink-soft);margin-right:8px}
+.dlg footer{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px;background:#fafbfb;border-top:1px solid var(--line)}
+
+/* history drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:400px;background:var(--surface);box-shadow:-12px 0 32px rgba(0,0,0,.12);z-index:35;transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.drawer header{padding:18px 20px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px}
+.drawer h3{margin:0;font-size:22px}
+.drawer .body{flex:1;overflow:auto;padding:8px 20px 20px}
+.ev{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line-2)}
+.ev .av{width:28px;height:28px;border-radius:50%;background:var(--line-2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+.ev b{font-weight:600}.ev .t{font-size:12px;color:var(--ink-soft);margin-top:2px}
+.ev s{color:var(--ink-soft)}
+
+.toast{position:fixed;left:50%;bottom:90px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;font-weight:600;transition:.3s;z-index:50;display:flex;gap:10px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.demo{position:fixed;left:20px;bottom:14px;z-index:45;display:none}
+/* views + tabs */
+.tabs{display:flex;gap:4px;margin-left:12px}
+.tabs button{color:#fff;opacity:.75;padding:8px 14px;border-radius:6px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.tabs button:hover{opacity:1;background:rgba(255,255,255,.08)}
+.tabs button.on{opacity:1;background:rgba(255,255,255,.16)}
+.tabs .cnt{background:var(--accent);border-radius:10px;padding:1px 7px;font-size:11px}
+.view{display:none;flex:1;min-height:0;flex-direction:column}
+.view.on{display:flex}
+.pane{flex:1;overflow:auto;padding:16px 20px 30px}
+.note{font-size:12px;color:var(--ink-soft);padding:8px 24px 14px;display:flex;gap:16px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;background:var(--line-2);font-size:12px;font-weight:600;margin:2px 4px 2px 0}
+.yes{color:#2f7a12;font-weight:600}.no{color:var(--ink-soft)}
+tr.click{cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+.kpi .l{font-size:12px;color:var(--ink-soft);font-weight:600}
+.kpi .v{font-size:28px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+.kpi .s{font-size:12px;color:var(--ink-soft);margin-top:2px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;margin-bottom:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px}
+.panel h4{margin:0 0 2px;font-size:15px}.panel .sub{font-size:12px;color:var(--ink-soft);margin-bottom:12px}
+.chart{display:flex;align-items:flex-end;gap:3px;height:170px;border-bottom:1px solid var(--line);padding-top:6px}
+.chart .d{flex:1;display:flex;align-items:flex-end;gap:1px;height:100%;position:relative}
+.chart .d i{flex:1}
+.chart .d i{display:block;border-radius:2px 2px 0 0;min-height:0}
+.chart .d i.a{background:var(--brand)}.chart .d i.b{background:var(--accent)}
+.chart .d:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 4px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:11px;padding:4px 7px;border-radius:4px;white-space:nowrap;z-index:2}
+.xax{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-soft);margin-top:6px}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--ink-soft);margin-top:10px}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.hbar{display:grid;grid-template-columns:120px 1fr 40px;gap:10px;align-items:center;padding:5px 0;font-size:13px}
+.hbar .tr{height:10px;background:var(--line-2);border-radius:5px;overflow:hidden}.hbar .tr i{display:block;height:100%;background:var(--brand);border-radius:5px}
+.hbar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.funnel .st{display:grid;grid-template-columns:170px 1fr 90px;gap:10px;align-items:center;padding:6px 0;font-size:13px}
+.funnel .tr{height:26px;background:var(--line-2);border-radius:5px;overflow:hidden}.funnel .tr i{display:block;height:100%;background:var(--brand);opacity:.85}
+.funnel .n{text-align:right;font-variant-numeric:tabular-nums}.funnel .n small{color:var(--ink-soft);display:block;font-size:11px}
+.form{max-width:760px;display:flex;flex-direction:column;gap:16px}
+.field label{display:block;font-weight:600;margin-bottom:4px}
+.field .hint{font-size:12px;color:var(--ink-soft);margin-bottom:6px}
+.field input[type=text],.field input[type=url],.field input[type=email],.field textarea{width:100%;height:42px;border:1px solid var(--line);border-radius:var(--radius);padding:0 12px;background:#fff}
+.field textarea{height:72px;padding:10px 12px;resize:vertical;font:inherit}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg2 button{height:40px;padding:0 16px;font-weight:600;border-right:1px solid var(--line)}.seg2 button:last-child{border:0}.seg2 button.on{background:var(--brand);color:#fff}
+.tl{border-left:2px solid var(--line);margin:6px 0 0 8px;padding-left:16px}
+.tl .it{position:relative;padding:8px 0}.tl .it::before{content:"";position:absolute;left:-23px;top:13px;width:10px;height:10px;border-radius:50%;background:var(--brand);border:2px solid #fff}
+.tl .it.ret::before{background:var(--accent)}
+.sec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft);margin:18px 0 8px}
+.drawer .foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.btn.danger{color:#b8322f;border:1px solid #efc6c4}
+@media (max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.grid2{grid-template-columns:1fr}}
+.kbd{font-size:12px;color:var(--ink-soft);display:flex;gap:14px;padding:0 4px}
+.kbd kbd{font:inherit;font-weight:600;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff;color:var(--ink)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="site"><b>The Oaks</b><small>Site admin</small></div>
+  <nav class="tabs"><button class="on" data-view="vPlots">Plots</button><button data-view="vSubs">Shortlist emails <span class="cnt" id="subCnt"></span></button><button data-view="vInsights">Insights</button><button data-view="vSettings">Settings</button></nav>
+  <div class="live"><span class="dot"></span>Site live · <span id="lastPub">last published 2 hours ago</span></div>
+  <div class="grow"></div>
+  <a href="/files/site.html"><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>View site</a>
+  <div class="user" title="Signed in: Sales team">ST</div>
+</header>
+
+<section class="view on" id="vPlots">
+<div class="tools">
+  <div class="search"><svg class="i soft" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" placeholder="Search plot, house type…"></div>
+  <div class="chips" id="statusChips"></div>
+  <div class="grow"></div>
+  <button class="ghost" id="histAll"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>Change log</button>
+</div>
+
+<div class="wrap" id="wrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+
+<div class="bars" id="bars"></div>
+<div class="kbd" style="padding:0 24px 10px"><span><kbd>Click</kbd> a price to edit</span><span><kbd>Enter</kbd> save &amp; next row</span><span><kbd>Tab</kbd> next column</span><span><kbd>Esc</kbd> cancel</span><span><kbd>Shift</kbd>+click ticks a range</span></div>
+</section>
+<section class="view" id="vSubs">
+  <div class="tools">
+    <div class="search"><svg class="i soft" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="sq" placeholder="Search email or plot…"></div>
+    <div class="chips" id="subChips"></div>
+    <div class="grow"></div>
+    <button class="ghost" data-export="all"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Export CSV</button>
+    <button class="ghost" data-export="optin"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16v12H4zM4 7l8 6 8-6"/></svg>Opted-in contacts</button>
+  </div>
+  <div class="wrap"><table><thead><tr><th>Sent</th><th>Email</th><th>Homes saved</th><th>From</th><th>News</th><th>Came back</th><th>Looked at again</th></tr></thead><tbody id="subBody"></tbody></table></div>
+  <div class="note"><span><b>Only email people who opted in to news.</b> Everyone else asked for their shortlist and nothing more.</span><span id="retNote"></span></div>
+</section>
+<section class="view" id="vInsights"><div class="pane" id="insights"></div></section>
+<section class="view" id="vSettings"><div class="pane" id="settings"></div></section>
+
+<div class="scrim" id="scrim"><div class="dlg" id="dlg"></div></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA = __DATA__;
+__STORE__
+const STATUSES=[
+  {id:"available", label:"Available",    colour:"#6fb900", key:"1"},
+  {id:"reserved",  label:"Reserved",     colour:"#ef7d00", key:"2"},
+  {id:"exchanged", label:"Exchanged",    colour:"#b8322f", key:"3"},
+  {id:"sold",      label:"Sold",         colour:"#7d1f1d", key:"4"},
+  {id:"unreleased",label:"Coming soon",  colour:"#8fa7ab", key:"5"},
+  {id:"hidden",    label:"Not released", colour:"#c3cbd0", key:"6", hidden:true},
+];
+const stOf=id=>STATUSES.find(s=>s.id===id)||STATUSES[0];
+const $=s=>document.querySelector(s);
+const fmt=n=>n==null||n===""?"":"£"+Number(n).toLocaleString("en-GB");
+const ICON={
+  hist:'<svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></svg>',
+  open:'<svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg>',
+  check:'<svg class="i" viewBox="0 0 24 24" style="width:14px;height:14px;stroke-width:3"><path d="m5 12 5 5 9-10"/></svg>',
+  eye:'<svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeoff:'<svg class="i" viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3.2 3.9M6.6 6.6C3.7 8.4 2 12 2 12s4 7 10 7c1.7 0 3.2-.5 4.5-1.2"/></svg>',
+  x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+};
+
+/* rows: the saved values + any unsaved edits on top */
+const rows=DATA.plots.map(p=>({no:p.no,type:p.type,style:p.block?"Apartment":p.style,beds:p.beds,sqft:p.sqft,tenure:p.tenure,
+  status:p.status, price:p.price, share:p.share, sharepct:p.share?40:null, rent:p.rent, sc:p.block?1450:null,
+  updated:null})).sort((a,b)=>a.no-b.no);
+const byNo=new Map(rows.map(r=>[r.no,r]));
+const COLS=[
+  {k:"status", label:"Status", type:"status"},
+  {k:"price", label:"Price", type:"money"},
+  {k:"share", label:"Share price", type:"money"},
+  {k:"sharepct", label:"Share %", type:"pct"},
+  {k:"rent", label:"Rent / mo", type:"money"},
+  {k:"sc", label:"Service charge", type:"money"},
+];
+const S={edits:new Map(), sel:new Set(), filter:new Set(), q:"", sort:{k:"no",d:1}, last:null, focus:null,
+  log:[
+    {no:209,f:"status",from:"reserved",to:"available",who:"Sales team",t:"Today, 10:42"},
+    {no:144,f:"price",from:420000,to:415000,who:"Sales team",t:"Yesterday, 16:05"},
+    {no:31,f:"status",from:"available",to:"reserved",who:"Luke (Tidy Space)",t:"Mon, 09:12"},
+  ]};
+
+const val=(r,k)=>S.edits.has(r.no+":"+k)?S.edits.get(r.no+":"+k):r[k];
+function setVal(r,k,v){
+  const key=r.no+":"+k;
+  if(v===r[k]||(v==null&&r[k]==null)) S.edits.delete(key); else S.edits.set(key,v);
+}
+
+/* ===== filtering / sorting ===== */
+function visibleRows(){
+  const q=S.q.trim().toLowerCase();
+  let out=rows.filter(r=>(!S.filter.size||S.filter.has(val(r,"status")))&&(!q||String(r.no)===q||("plot "+r.no).includes(q)||(r.type||"").toLowerCase().includes(q)||(r.style||"").toLowerCase().includes(q)));
+  const {k,d}=S.sort;
+  return out.sort((a,b)=>{const x=k==="no"?a.no:val(a,k), y=k==="no"?b.no:val(b,k); if(x==y) return a.no-b.no; if(x==null) return 1; if(y==null) return -1; return (x>y?1:-1)*d;});
+}
+
+/* ===== render ===== */
+function renderChips(){
+  const counts={}; rows.forEach(r=>{const s=val(r,"status"); counts[s]=(counts[s]||0)+1;});
+  $("#statusChips").innerHTML=`<button class="chip ${S.filter.size?"":"on"}" data-f="">All <span class="n">${rows.length}</span></button>`+
+    STATUSES.map(s=>`<button class="chip ${S.filter.has(s.id)?"on":""}" data-f="${s.id}"><span class="dot" style="background:${s.colour}"></span>${s.label} <span class="n">${counts[s.id]||0}</span></button>`).join("");
+}
+function renderHead(list){
+  const all=list.length&&list.every(r=>S.sel.has(r.no)), some=list.some(r=>S.sel.has(r.no));
+  const ar=k=>S.sort.k===k?`<span class="ar">${S.sort.d>0?"↑":"↓"}</span>`:"";
+  $("#thead").innerHTML=`<tr><th class="ck"><span class="cb ${all?"on":some?"part":""}" data-selall>${all?ICON.check:""}</span></th>
+    <th class="sortable" data-sort="no">Plot${ar("no")}</th><th>House type</th><th class="num">Beds</th><th class="num">Sq ft</th>
+    ${COLS.map(c=>`<th class="sortable ${c.type==="status"?"":"num"}" data-sort="${c.k}">${c.label}${ar(c.k)}</th>`).join("")}
+    <th>On site</th><th></th></tr>`;
+}
+function cellHTML(r,c){
+  const v=val(r,c.k), ch=S.edits.has(r.no+":"+c.k);
+  const cls=[c.type==="status"?"":"num", "edit", ch?"changed":"", S.focus===r.no+":"+c.k?"focus":""].join(" ");
+  let inner;
+  if(c.type==="status"){ const s=stOf(v); inner=`<span class="stat"><span class="dot" style="background:${s.colour}"></span>${s.label}${`<svg class="i caret" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m6 9 6 6 6-6"/></svg>`}</span>`; }
+  else if(c.type==="pct") inner=v==null?`<span class="soft">–</span>`:v+"%";
+  else inner=v==null||v===""?`<span class="soft">–</span>`:fmt(v);
+  return `<td class="${cls}" data-no="${r.no}" data-k="${c.k}">${inner}</td>`;
+}
+function render(){
+  const list=visibleRows();
+  renderChips(); renderHead(list);
+  $("#tbody").innerHTML=list.map(r=>{
+    const s=stOf(val(r,"status")), on=!s.hidden;
+    return `<tr class="${S.sel.has(r.no)?"sel":""}" data-row="${r.no}">
+      <td class="ck"><span class="cb ${S.sel.has(r.no)?"on":""}" data-tick="${r.no}">${S.sel.has(r.no)?ICON.check:""}</span></td>
+      <td><span class="plotno">Plot ${r.no}</span></td>
+      <td>${r.type||""} <span class="soft">· ${r.style||""}</span></td>
+      <td class="num">${r.beds??"–"}</td><td class="num">${r.sqft?Number(r.sqft).toLocaleString("en-GB"):"–"}</td>
+      ${COLS.map(c=>cellHTML(r,c)).join("")}
+      <td><span class="vis ${on?"":"off"}">${on?ICON.eye+"Shown":ICON.eyeoff+"Hidden"}</span></td>
+      <td><div class="rowact"><button class="iconbtn" data-hist="${r.no}" title="Change history">${ICON.hist}</button><button class="iconbtn" title="Open on site">${ICON.open}</button></div></td>
+    </tr>`;}).join("") || `<tr><td colspan="13" style="height:120px;text-align:center" class="soft">No plots match. <button style="color:var(--accent);font-weight:600" data-clear>Clear filters</button></td></tr>`;
+  renderBars();
+}
+function renderBars(){
+  const n=S.sel.size, e=S.edits.size, plots=new Set([...S.edits.keys()].map(k=>k.split(":")[0])).size;
+  $("#bars").innerHTML=
+    (n?`<div class="bar bulk"><b>${n} plot${n>1?"s":""} ticked</b><div class="sep"></div>
+        <button class="b" data-bulk="status">Set status</button>
+        <button class="b" data-bulk="price">Change price</button>
+        <button class="b" data-bulk="show">${ICON.eye}Show on site</button>
+        <button class="b" data-bulk="hide">${ICON.eyeoff}Hide</button>
+        <div class="grow"></div><button class="b" data-bulk="clear">${ICON.x}Untick all</button></div>`:"")+
+    (e?`<div class="bar save"><span class="msg"><span class="sw"></span>${e} unsaved change${e>1?"s":""} on ${plots} plot${plots>1?"s":""}</span><span class="soft">Nothing changes on the site until you publish.</span>
+        <div class="grow"></div><button class="btn line" data-act="discard">Discard</button><button class="btn primary" data-act="publish">Publish ${e} change${e>1?"s":""}</button></div>`:"");
+}
+
+/* ===== inline editing ===== */
+let editing=null;
+function startEdit(td){
+  const r=byNo.get(+td.dataset.no), c=COLS.find(c=>c.k===td.dataset.k);
+  if(!c) return;
+  if(c.type==="status") return openStatusPop(td,[r.no]);
+  S.focus=r.no+":"+c.k; render();
+  const cell=document.querySelector(`td[data-no="${r.no}"][data-k="${c.k}"]`);
+  const v=val(r,c.k);
+  cell.insertAdjacentHTML("beforeend",`<input class="cell" value="${v==null?"":c.type==="pct"?v:Number(v).toLocaleString("en-GB")}" inputmode="decimal">`);
+  const inp=cell.querySelector("input"); inp.focus(); inp.select(); editing={r,c,inp};
+  inp.onkeydown=e=>{
+    if(e.key==="Escape"){ editing=null; S.focus=null; render(); }
+    else if(e.key==="Enter"||e.key==="Tab"){ e.preventDefault(); commit(); move(r,c,e.key==="Tab"?(e.shiftKey?"left":"right"):(e.shiftKey?"up":"down")); }
+  };
+  inp.onblur=()=>{ if(editing&&editing.inp===inp){ commit(); S.focus=null; render(); } };
+}
+function commit(){
+  if(!editing) return; const {r,c,inp}=editing; editing=null;
+  const raw=inp.value.replace(/[£,\s%]/g,"").replace(/k$/i,"000");
+  const n=raw===""?null:Number(raw);
+  if(raw!==""&&!Number.isFinite(n)){ toast("That isn't a number, so it wasn't changed"); return; }
+  setVal(r,c.k,n);
+}
+function move(r,c,dir){
+  const list=visibleRows(), i=list.findIndex(x=>x.no===r.no), editable=COLS.filter(x=>x.type!=="status");
+  let nr=r, nc=c;
+  if(dir==="down") nr=list[i+1]; else if(dir==="up") nr=list[i-1];
+  else { const j=editable.indexOf(c)+(dir==="right"?1:-1); nc=editable[j]; if(!nc){ nc=editable[dir==="right"?0:editable.length-1]; nr=list[i+(dir==="right"?1:-1)]; } }
+  S.focus=null; render();
+  if(nr&&nc){ const td=document.querySelector(`td[data-no="${nr.no}"][data-k="${nc.k}"]`); td&&(td.scrollIntoView({block:"nearest"}),startEdit(td)); }
+}
+
+/* ===== status picker ===== */
+function openStatusPop(anchor,nos){
+  closePop();
+  const cur=nos.length===1?val(byNo.get(nos[0]),"status"):null;
+  const b=anchor.getBoundingClientRect(), pop=document.createElement("div"); pop.className="pop"; pop.id="pop";
+  pop.innerHTML=`<div class="h">${nos.length>1?`Set status for ${nos.length} plots`:`Plot ${nos[0]}`}</div>`+STATUSES.map(s=>`<button data-setst="${s.id}" class="${cur===s.id?"cur":""}"><span class="dot" style="background:${s.colour}"></span>${s.label}${s.hidden?' <span class="soft" style="font-size:12px">(hidden on site)</span>':""}<span class="k">${s.key}</span></button>`).join("");
+  document.body.appendChild(pop);
+  const ph=pop.offsetHeight, top=b.bottom+6+ph>innerHeight?b.top-ph-6:b.bottom+6;
+  pop.style.left=Math.min(b.left,innerWidth-pop.offsetWidth-12)+"px"; pop.style.top=Math.max(8,top)+"px";
+  pop.onclick=e=>{ const t=e.target.closest("[data-setst]"); if(!t) return; nos.forEach(n=>setVal(byNo.get(n),"status",t.dataset.setst)); closePop(); render(); };
+  pop.onkeydown=null; S.popNos=nos;
+}
+const closePop=()=>{ $("#pop")?.remove(); S.popNos=null; };
+addEventListener("keydown",e=>{ if(S.popNos){ const s=STATUSES.find(s=>s.key===e.key); if(s){ S.popNos.forEach(n=>setVal(byNo.get(n),"status",s.id)); closePop(); render(); } if(e.key==="Escape") closePop(); }});
+
+/* ===== bulk price dialog ===== */
+function openPrice(){
+  const nos=[...S.sel]; let mode="pct", amt="";
+  const draw=()=>{
+    const calc=v=>{ if(v==null) return null; const a=Number(amt); if(amt===""||!Number.isFinite(a)) return v;
+      return Math.round((mode==="pct"?v*(1+a/100):mode==="add"?v+a:mode==="sub"?v-a:a)/500)*500; };
+    const sample=nos.map(n=>byNo.get(n)), priced=sample.filter(r=>val(r,"price")!=null).length;
+    $("#dlg").innerHTML=`<header><h3>Change price · ${nos.length} plot${nos.length>1?"s":""}</h3></header>
+      <div class="body">
+        <div class="seg">${[["pct","By %"],["add","Add £"],["sub","Take off £"],["set","Set to £"]].map(([m,l])=>`<button data-mode="${m}" class="${mode===m?"on":""}">${l}</button>`).join("")}</div>
+        <label class="amt"><span class="soft">${mode==="pct"?"%":"£"}</span><input id="amt" value="${amt}" placeholder="${mode==="pct"?"e.g. 2.5 or -3":"e.g. 5,000"}" inputmode="decimal"></label>
+        <div class="soft" style="font-size:13px">Rounded to the nearest £500. Plots with no price are skipped.</div>
+        <div class="prev">${sample.map(r=>{const o=val(r,"price"), n=calc(o); return `<div><span><b>Plot ${r.no}</b> <span class="soft">${r.type||""}</span></span><span>${o==null?'<span class="soft">no price</span>':n!==o?`<s>${fmt(o)}</s><b>${fmt(n)}</b>`:fmt(o)}</span></div>`;}).join("")}</div>
+      </div>
+      <footer><button class="btn line" data-dlg="cancel">Cancel</button><button class="btn dark" data-dlg="ok">${priced?`Apply to ${priced} plot${priced!==1?"s":""}`:"No prices to change"}</button></footer>`;
+    const inp=$("#amt"); inp.focus(); inp.setSelectionRange(inp.value.length,inp.value.length);
+    inp.oninput=()=>{ amt=inp.value.replace(/[£,%\s]/g,""); draw(); };
+    $("#dlg").onclick=e=>{
+      const m=e.target.closest("[data-mode]"); if(m){ mode=m.dataset.mode; draw(); return; }
+      const d=e.target.closest("[data-dlg]"); if(!d) return;
+      if(d.dataset.dlg==="ok") sample.forEach(r=>{ const o=val(r,"price"); if(o!=null) setVal(r,"price",calc(o)); });
+      $("#scrim").classList.remove("on"); render();
+    };
+  };
+  $("#scrim").classList.add("on"); draw();
+}
+
+/* ===== history ===== */
+const fv=(f,v)=>f==="status"?stOf(v).label:f==="sharepct"?v+"%":fmt(v)||"–";
+const fname=f=>({status:"Status",price:"Price",share:"Share price",sharepct:"Share %",rent:"Rent",sc:"Service charge"})[f]||f;
+function openHist(no){
+  const evs=S.log.filter(e=>no==null||e.no===no);
+  const r=no!=null&&byNo.get(no);
+  $("#drawer").innerHTML=`<header><div style="flex:1"><div class="soft" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Change log</div><h3>${r?`Plot ${r.no}`:"All plots"}</h3>${r?`<div class="soft">${r.type||""} · ${r.style||""}</div>`:""}</div><button class="iconbtn" data-closedrawer>${ICON.x}</button></header>
+    <div class="body">${evs.length?evs.map(e=>`<div class="ev"><div class="av">${e.who.replace(/[^A-Za-z ]/g,"").split(" ").filter(Boolean).map(w=>w[0]).join("").slice(0,2)}</div><div>${no==null?`<b>Plot ${e.no}</b> · `:""}${fname(e.f)} <s>${fv(e.f,e.from)}</s> → <b>${fv(e.f,e.to)}</b><div class="t">${e.who} · ${e.t}</div></div></div>`).join(""):`<p class="soft">No changes recorded yet.</p>`}</div>`;
+  $("#drawer").classList.add("on");
+}
+
+/* ===== publish ===== */
+function publish(){
+  const n=S.edits.size;
+  [...S.edits].forEach(([key,v])=>{ const [no,k]=key.split(":"); const r=byNo.get(+no); S.log.unshift({no:+no,f:k,from:r[k],to:v,who:"Sales team",t:"Just now"}); r[k]=v; });
+  S.edits.clear(); render();
+  $("#lastPub").textContent="published just now";
+  toast(`${n} change${n>1?"s":""} published · live on the site in a few seconds`);
+}
+let tt; function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),2800); }
+
+/* ===== events ===== */
+document.addEventListener("click",e=>{
+  const t=e.target;
+  if(!t.closest("#pop")&&!t.closest("td[data-k=status]")&&!t.closest("[data-bulk=status]")) closePop();
+  let el;
+  if(el=t.closest("[data-f]")){ const f=el.dataset.f; if(!f) S.filter.clear(); else S.filter.has(f)?S.filter.delete(f):S.filter.add(f); render(); return; }
+  if(el=t.closest("[data-sort]")){ const k=el.dataset.sort; S.sort=S.sort.k===k?{k,d:-S.sort.d}:{k,d:1}; render(); return; }
+  if(t.closest("[data-selall]")){ const list=visibleRows(), all=list.every(r=>S.sel.has(r.no)); list.forEach(r=>all?S.sel.delete(r.no):S.sel.add(r.no)); render(); return; }
+  if(el=t.closest("[data-tick]")){ const no=+el.dataset.tick;
+    if(e.shiftKey&&S.last!=null){ const list=visibleRows(), a=list.findIndex(r=>r.no===S.last), b=list.findIndex(r=>r.no===no); const [i,j]=a<b?[a,b]:[b,a]; const on=!S.sel.has(no); list.slice(i,j+1).forEach(r=>on?S.sel.add(r.no):S.sel.delete(r.no)); }
+    else S.sel.has(no)?S.sel.delete(no):S.sel.add(no);
+    S.last=no; render(); return; }
+  if(el=t.closest("td[data-k]")){ startEdit(el); return; }
+  if(el=t.closest("[data-hist]")){ openHist(+el.dataset.hist); return; }
+  if(t.closest("[data-closedrawer]")){ $("#drawer").classList.remove("on"); return; }
+  if(t.closest("[data-clear]")){ S.filter.clear(); S.q=""; $("#q").value=""; render(); return; }
+  if(el=t.closest("[data-bulk]")){ const b=el.dataset.bulk, nos=[...S.sel];
+    if(b==="status") openStatusPop(el,nos);
+    else if(b==="price") openPrice();
+    else if(b==="hide"){ nos.forEach(n=>setVal(byNo.get(n),"status","hidden")); render(); }
+    else if(b==="show"){ nos.forEach(n=>{const r=byNo.get(n); if(stOf(val(r,"status")).hidden) setVal(r,"status",r.status!=="hidden"?r.status:"unreleased");}); render(); }
+    else if(b==="clear"){ S.sel.clear(); render(); }
+    return; }
+  if(el=t.closest("[data-act]")){ if(el.dataset.act==="discard"){ S.edits.clear(); render(); toast("Changes discarded"); } else publish(); return; }
+});
+$("#scrim").addEventListener("click",e=>{ if(e.target.id==="scrim"){ $("#scrim").classList.remove("on"); } });
+$("#q").oninput=e=>{ S.q=e.target.value; render(); };
+$("#histAll").onclick=()=>openHist(null);
+
+/* ======================= shortlist emails ======================= */
+const PL=new Map(DATA.plots.map(p=>[p.no,p]));
+const dt=(t,time)=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+(time?" "+new Date(t).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}):"");
+const ago=t=>{ const d=Math.floor((Date.now()-t)/864e5); return d<1?"today":d===1?"yesterday":d+" days ago"; };
+const SS={f:"all",range:30,q:""};
+/* one visit to the sales-office screen, from the events tagged with its session id */
+function kioskVisit(ks,ev=STORE.events()){
+  if(!ks) return null; const e=ev.filter(x=>x.ks===ks).sort((a,b)=>a.t-b.t); if(!e.length) return null;
+  const end=e.find(x=>x.e==="kiosk_end"), start=e[0].t, last=end?end.t:e.at(-1).t;
+  return {start,end:last,mins:Math.max(1,Math.round(((end&&end.how==="idle"?last-6e5:last)-start)/6e4)),how:end?.how,
+    viewed:[...new Set(e.filter(x=>x.e==="plot_view").map(x=>x.n))],saved:[...new Set(e.filter(x=>x.e==="save").map(x=>x.n))],street:e.some(x=>x.e==="street_view")};
+}
+const howLabel={staff:"staff pressed New visitor",idle:"timed out after 10 minutes",visitor:"next visitor started fresh",emailed:"finished after emailing"};
+const subFilters=[["all","All"],["optin","Opted in to news"],["back","Came back"],["notback","Not back yet"]];
+function subsInView(){
+  const cut=SS.range?Date.now()-SS.range*864e5:0, q=SS.q.trim().toLowerCase();
+  return STORE.subs().filter(s=>s.at>=cut).filter(s=>!q||s.email.toLowerCase().includes(q)||s.plots.some(n=>String(n)===q.replace(/\D/g,"")))
+    .sort((a,b)=>b.at-a.at);
+}
+const fOf=(k,s)=>k==="optin"?s.marketing:k==="back"?s.returns.length>0:k==="notback"?!s.returns.length:true;
+const fSub=s=>fOf(SS.f,s);
+function renderSubs(){
+  const base=subsInView(), list=base.filter(fSub);
+  $("#subCnt").textContent=STORE.subs().length||"";
+  $("#subChips").innerHTML=subFilters.map(([k,l])=>`<button class="chip ${SS.f===k?"on":""}" data-sf="${k}">${l}<span class="n">${base.filter(s=>fOf(k,s)).length}</span></button>`).join("")
+    +`<span style="width:10px"></span>`+[[7,"7 days"],[30,"30 days"],[0,"All time"]].map(([d,l])=>`<button class="chip ${SS.range===d?"on":""}" data-sr="${d}">${l}</button>`).join("");
+  const EV=STORE.events();
+  $("#subBody").innerHTML=list.length?list.map(s=>{ const lr=s.returns.at(-1), viewed=[...new Set(s.returns.flatMap(r=>r.viewed))];
+    return `<tr class="click" data-sub="${s.id}"><td>${dt(s.at)}<div class="soft" style="font-size:12px">${ago(s.at)}</div></td><td><b>${s.email}</b></td>
+      <td>${s.plots.map(n=>`<span class="pill"><span class="dot" style="background:${stOf(PL.get(n)?.status).colour}"></span>Plot ${n}</span>`).join("")}</td>
+      <td>${s.source==="kiosk"?`Sales office${(k=>k?` <span class="soft">· ${k.mins} min</span>`:"")(kioskVisit(s.ks,EV))}`:"Website"}</td>
+      <td>${s.marketing?'<span class="yes">Yes</span>':'<span class="no">No</span>'}</td>
+      <td>${s.returns.length?`<b>${s.returns.length}×</b> <span class="soft">· last ${ago(lr.at)}</span>`:'<span class="no">Not yet</span>'}</td>
+      <td>${viewed.length?viewed.map(n=>`<span class="pill">Plot ${n}</span>`).join(""):'<span class="no">–</span>'}</td></tr>`; }).join("")
+    :`<tr><td colspan="7" style="height:120px;text-align:center" class="soft">No shortlist emails match.</td></tr>`;
+  $("#retNote").textContent=`Shortlist emails are deleted automatically after ${STORE.settings().retentionMonths} months.`;
+}
+function openSub(id){
+  const s=STORE.subs().find(x=>x.id===id); if(!s) return;
+  $("#drawer").innerHTML=`<header><div style="flex:1;min-width:0"><div class="soft" style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em">Shortlist email</div><h3 style="word-break:break-all">${s.email}</h3><div class="soft" style="margin-top:4px">${s.source==="kiosk"?"From the sales office screen":"From the website"} · ${dt(s.at,true)}</div></div><button class="iconbtn" data-closedrawer>${ICON.x||"×"}</button></header>
+    <div class="body">
+      <div class="sec">Homes saved</div>
+      ${s.plots.map(n=>{ const p=PL.get(n)||{}; const so=stOf(p.status); return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line-2)"><b style="width:70px">Plot ${n}</b><span style="flex:1" class="soft">${[p.type,p.beds!=null&&p.beds+" bed"].filter(Boolean).join(" · ")}</span><span class="stat" style="font-size:12px"><span class="dot" style="background:${so.colour}"></span>${so.label}</span><span style="width:90px;text-align:right">${fmt(p.price)||"–"}</span></div>`; }).join("")}
+      <div class="sec">News and updates</div>
+      ${s.marketing?`<div><span class="yes">Opted in</span> on ${dt(s.at,true)}</div>${s.marketingText?`<div class="soft" style="margin-top:4px;font-size:13px">They agreed to: “${s.marketingText}”</div>`:""}`:`<div class="no">Didn't opt in. Don't send marketing.</div>`}
+      <div class="sec">What happened</div>
+      <div class="tl">${(k=>k?`<div class="it"><b>Visited the sales office screen</b><div class="soft" style="font-size:12px">${dt(k.start,true)} · ${k.mins} min${k.street?" · used the street view":""}</div>
+          ${k.viewed.length?`<div style="margin-top:4px">Looked at ${k.viewed.map(n=>`<span class="pill">Plot ${n}</span>`).join("")}</div>`:""}
+          ${k.saved.length?`<div style="margin-top:2px">Saved ${k.saved.map(n=>`<span class="pill">Plot ${n}</span>`).join("")}</div>`:""}</div>`:"")(kioskVisit(s.ks))}
+        <div class="it"><b>Emailed their shortlist</b><div class="soft" style="font-size:12px">${dt(s.at,true)} · ${s.plots.length} home${s.plots.length>1?"s":""}</div></div>
+        ${s.returns.map(r=>`<div class="it ret"><b>Came back from the email</b><div class="soft" style="font-size:12px">${dt(r.at,true)}</div>${r.viewed.length?`<div style="margin-top:4px">Looked at ${r.viewed.map(n=>`<span class="pill">Plot ${n}</span>`).join("")}</div>`:`<div class="soft" style="font-size:12px;margin-top:2px">No homes viewed (or analytics not allowed)</div>`}</div>`).join("")}
+        ${s.returns.length?"":`<div class="it" style="opacity:.6"><span class="soft">Hasn't opened the link yet</span></div>`}</div>
+    </div>
+    <div class="foot"><button class="btn line" data-copy="${s.email}">Copy email</button><button class="btn line" data-sar="${s.id}">Export their data</button><span style="flex:1"></span><button class="btn danger" data-erase="${s.id}">Delete their data</button></div>`;
+  $("#drawer").classList.add("on");
+}
+/* CSV: Excel-friendly (UTF-8 BOM), and cells that start like a formula are neutralised */
+const cell=v=>{ let s=v==null?"":String(v); if(/^[=+\-@\t\r]/.test(s)) s="'"+s; return /[",\n]/.test(s)?`"${s.replace(/"/g,'""')}"`:s; };
+function download(name,rows){ const csv="\ufeff"+rows.map(r=>r.map(cell).join(",")).join("\r\n"); const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"})); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000); }
+const stamp=()=>new Date().toISOString().slice(0,10);
+function exportSubs(kind){
+  const list=subsInView().filter(fSub).filter(s=>kind!=="optin"||s.marketing);
+  if(!list.length){ toast("Nothing to export"); return; }
+  const d=t=>t?new Date(t).toLocaleString("en-GB"):"";
+  if(kind==="optin"){
+    download(`the-oaks-opted-in-contacts-${stamp()}.csv`,[["Email","Opted in on","What they agreed to","Homes saved","Source"],
+      ...list.map(s=>[s.email,d(s.at),s.marketingText||"",s.plots.map(n=>"Plot "+n).join("; "),s.source==="kiosk"?"Sales office screen":"Website"])]);
+  } else {
+    download(`the-oaks-shortlist-emails-${stamp()}.csv`,[["Sent","Email","Homes saved","House types","Current prices","Opted in to news","Came back (times)","Last came back","Homes looked at again","Source"],
+      ...list.map(s=>[d(s.at),s.email,s.plots.map(n=>"Plot "+n).join("; "),s.plots.map(n=>PL.get(n)?.type||"").join("; "),s.plots.map(n=>fmt(PL.get(n)?.price)||"POA").join("; "),
+        s.marketing?"Yes":"No",s.returns.length,d(s.returns.at(-1)?.at),[...new Set(s.returns.flatMap(r=>r.viewed))].map(n=>"Plot "+n).join("; "),s.source==="kiosk"?"Sales office screen":"Website"])]);
+  }
+  toast(`Exported ${list.length} ${kind==="optin"?"opted-in contact":"shortlist email"}${list.length>1?"s":""}`);
+}
+function exportPerson(id){ const s=STORE.subs().find(x=>x.id===id); if(!s) return; const ev=STORE.events().filter(e=>e.ref===s.token||(s.ks&&e.ks===s.ks));
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify({email:s.email,sent:new Date(s.at).toISOString(),homes:s.plots,source:s.source,marketing:s.marketing,marketingText:s.marketingText||null,returns:s.returns.map(r=>({at:new Date(r.at).toISOString(),viewed:r.viewed})),analyticsEvents:ev.map(e=>({at:new Date(e.t).toISOString(),event:e.e,plot:e.n??null}))},null,2)],{type:"application/json"}));
+  a.download=`data-for-${s.email.replace(/[^a-z0-9]/gi,"-")}.json`; a.click(); toast("Their data is downloaded, ready to send to them"); }
+function erasePerson(id){ const all=STORE.subs(), s=all.find(x=>x.id===id); if(!s) return;
+  if(!confirm(`Delete everything held about ${s.email}?\n\nThis removes their shortlist email, return visits and linked analytics. It can't be undone.`)) return;
+  STORE.saveSubs(all.filter(x=>x.email!==s.email)); const tokens=new Set(all.filter(x=>x.email===s.email).map(x=>x.token));
+  const kss=new Set(all.filter(x=>x.email===s.email&&x.ks).map(x=>x.ks)); STORE.saveEvents(STORE.events().filter(e=>!tokens.has(e.ref)&&!kss.has(e.ks)));
+  $("#drawer").classList.remove("on"); renderSubs(); toast(`Deleted ${s.email}'s data`); }
+
+/* ======================= insights ======================= */
+const SI={range:30};
+function renderInsights(){
+  const day=864e5, now=Date.now(), cut=now-SI.range*day, subs=STORE.subs().filter(s=>s.at>=cut), ev=STORE.events().filter(e=>e.t>=cut);
+  const back=subs.filter(s=>s.returns.length), opt=subs.filter(s=>s.marketing);
+  const gaps=back.map(s=>(s.returns[0].at-s.at)/day).sort((a,b)=>a-b), med=gaps.length?gaps[Math.floor(gaps.length/2)]:null;
+  const pct=(a,b)=>b?Math.round(a/b*100)+"%":"–";
+  const fmtGap=d=>d==null?"–":d<1/24?"under an hour":d<1?Math.round(d*24)+(Math.round(d*24)===1?" hr":" hrs"):Math.round(d*10)/10+" days";
+  const homesAvg=subs.length?(subs.reduce((a,s)=>a+s.plots.length,0)/subs.length).toFixed(1):"–";
+  /* per-day bars */
+  const days=SI.range, bins=[...Array(days)].map((_,i)=>({d:new Date(now-(days-1-i)*day),a:0,b:0}));
+  const bi=t=>days-1-Math.floor((now-t)/day);
+  subs.forEach(s=>{ const i=bi(s.at); if(bins[i]) bins[i].a++; });
+  STORE.subs().forEach(s=>s.returns.forEach(r=>{ if(r.at>=cut){ const i=bi(r.at); if(bins[i]) bins[i].b++; } }));
+  const mx=Math.max(1,...bins.map(b=>Math.max(b.a,b.b)));
+  /* top homes */
+  const count=arr=>{ const m=new Map(); arr.forEach(n=>m.set(n,(m.get(n)||0)+1)); return [...m].sort((a,b)=>b[1]-a[1]).slice(0,8); };
+  const saved=count(subs.flatMap(s=>s.plots)), again=count(STORE.subs().flatMap(s=>s.returns.filter(r=>r.at>=cut).flatMap(r=>r.viewed)));
+  const hb=(rows)=>{ const m=Math.max(1,...rows.map(r=>r[1])); return rows.length?rows.map(([n,c])=>{ const p=PL.get(n)||{}; return `<div class="hbar"><span><span class="dot" style="background:${stOf(p.status).colour};margin-right:6px"></span><b>Plot ${n}</b> <span class="soft">${p.type||""}</span></span><span class="tr"><i style="width:${c/m*100}%"></i></span><span class="n">${c}</span></div>`; }).join(""):'<div class="soft">Nothing yet</div>'; };
+  /* funnel: visitors who allowed analytics */
+  const vis=e=>new Set(ev.filter(x=>x.e===e&&x.v).map(x=>x.v)).size;
+  const fv=[["Visited",new Set(ev.filter(x=>(x.e==="visit"||x.e==="kiosk_start")&&x.v).map(x=>x.v)).size],["Looked at a home",vis("plot_view")],["Saved a home",vis("save")],["Emailed their shortlist",vis("email_sent")]];
+  const yes=ev.filter(e=>e.e==="consent_yes").length, no=ev.filter(e=>e.e==="consent_no").length;
+  const kiosk=subs.filter(s=>s.source==="kiosk").length;
+  $("#insights").innerHTML=`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><h2 style="margin:0;font-size:22px;flex:1">Insights</h2>${[[7,"7 days"],[30,"30 days"],[90,"90 days"]].map(([d,l])=>`<button class="chip ${SI.range===d?"on":""}" data-ir="${d}">${l}</button>`).join("")}</div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">Shortlists emailed</div><div class="v">${subs.length}</div><div class="s">${kiosk} from the sales office screen</div></div>
+      <div class="kpi"><div class="l">Came back from the email</div><div class="v">${pct(back.length,subs.length)}</div><div class="s">${back.length} of ${subs.length} people</div></div>
+      <div class="kpi"><div class="l">Time to come back</div><div class="v">${fmtGap(med)}</div><div class="s">median, first return</div></div>
+      <div class="kpi"><div class="l">Opted in to news</div><div class="v">${pct(opt.length,subs.length)}</div><div class="s">${opt.length} contacts you can market to</div></div>
+      <div class="kpi"><div class="l">Homes per shortlist</div><div class="v">${homesAvg}</div><div class="s">average</div></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h4>Shortlists emailed and people coming back</h4><div class="sub">Per day, last ${SI.range} days</div>
+        <div class="chart">${bins.map(b=>`<div class="d" data-tip="${b.d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}: ${b.a} sent, ${b.b} came back"><i class="a" style="height:${b.a/mx*100}%"></i><i class="b" style="height:${b.b/mx*100}%"></i></div>`).join("")}</div>
+        <div class="xax"><span>${bins[0].d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})}</span><span>Today</span></div>
+        <div class="legend"><span><i style="background:var(--brand)"></i>Shortlists emailed</span><span><i style="background:var(--accent)"></i>Came back from the email</span></div></div>
+      <div class="panel funnel"><h4>From visit to shortlist</h4><div class="sub">Visitors who allowed analytics, last ${SI.range} days</div>
+        ${fv.map(([l,n])=>`<div class="st"><span>${l}</span><span class="tr"><i style="width:${fv[0][1]?n/fv[0][1]*100:0}%"></i></span><span class="n">${n}<small>${pct(n,fv[0][1])}</small></span></div>`).join("")}
+        <div class="sub" style="margin:12px 0 0">${pct(yes,yes+no)} of website visitors who answered allowed analytics (${yes} of ${yes+no}). Sales office screen visits are always counted, anonymously.</div></div>
+    </div>
+    <div class="grid2" style="grid-template-columns:1fr 1fr">
+      <div class="panel"><h4>Most shortlisted homes</h4><div class="sub">Homes in emailed shortlists</div>${hb(saved)}</div>
+      <div class="panel"><h4>Looked at again</h4><div class="sub">Homes people opened after coming back from their email</div>${hb(again)}</div>
+    </div>
+    ${(()=>{ const visits=[...new Set(ev.filter(e=>e.ks).map(e=>e.ks))].map(k=>({ks:k,...kioskVisit(k,ev)})).filter(v=>v.start);
+      const em=subs.filter(s=>s.source==="kiosk"&&s.ks), emBack=em.filter(s=>s.returns.length), mins=visits.map(v=>v.mins).sort((a,b)=>a-b);
+      const ends=["staff","idle","visitor","emailed"].map(h=>[h,visits.filter(v=>v.how===h).length]);
+      return `<div class="grid2" style="grid-template-columns:1fr 1fr"><div class="panel"><h4>Sales office screen</h4><div class="sub">Visits to the screen in the sales office, last ${SI.range} days</div>
+        <div class="kpis" style="grid-template-columns:repeat(4,1fr);margin:0 0 12px">
+          <div class="kpi"><div class="l">Visits</div><div class="v">${visits.length}</div></div>
+          <div class="kpi"><div class="l">Typical visit</div><div class="v">${mins.length?mins[Math.floor(mins.length/2)]:0} min</div><div class="s">median</div></div>
+          <div class="kpi"><div class="l">Emailed a shortlist</div><div class="v">${pct(em.length,visits.length)}</div><div class="s">${em.length} visits</div></div>
+          <div class="kpi"><div class="l">Then came back from home</div><div class="v">${pct(emBack.length,em.length)}</div><div class="s">${emBack.length} of ${em.length}</div></div></div>
+        <div class="sub" style="margin:0 0 6px">How visits ended</div>${ends.map(([h,n])=>`<div class="hbar" style="grid-template-columns:200px 1fr 40px"><span>${howLabel[h][0].toUpperCase()+howLabel[h].slice(1)}</span><span class="tr"><i style="width:${visits.length?n/visits.length*100:0}%"></i></span><span class="n">${n}</span></div>`).join("")}</div>
+        <div class="panel"><h4>From the screen to home</h4><div class="sub">People who emailed their shortlist from the sales office</div>
+          ${em.length?em.slice().sort((a,b)=>b.at-a.at).slice(0,6).map(s=>{ const k=kioskVisit(s.ks,ev); return `<div style="padding:8px 0;border-bottom:1px solid var(--line-2);cursor:pointer" data-goSub="${s.id}"><b>${s.email}</b> <span class="soft" style="font-size:12px">· ${k?k.mins+" min on the screen":""}</span><div style="font-size:12px;margin-top:3px">${s.returns.length?`<span class="yes">Came back ${s.returns.length}×</span> <span class="soft">· first ${fmtGap((s.returns[0].at-s.at)/864e5)} later</span>`:`<span class="no">Not back yet</span>`}</div></div>`; }).join(""):'<div class="soft">None yet</div>'}</div></div>`; })()}
+    <div class="note" style="padding:4px 0">Shortlist emails and return visits are counted for everyone who uses Email me. Everything else comes only from visitors who allowed analytics.</div>`;
+}
+
+/* ======================= settings ======================= */
+function renderSettings(){
+  const L=STORE.settings();
+  $("#settings").innerHTML=`<div class="form">
+    <div><h2 style="margin:0 0 4px;font-size:22px">Privacy and data</h2><div class="soft">These details appear in the site's privacy notice and cookie policy. The developer's own privacy notice is linked, never copied in.</div></div>
+    <div class="field"><label>Developer</label><div class="hint">Responsible for buyers' personal data collected on this site (the data controller).</div><input type="text" id="s_devName" value="${L.devName}"></div>
+    <div class="field"><label>Developer's privacy notice</label><div class="hint">A link to their own notice. Leave empty and the site tells buyers to ask the sales team.</div><input type="url" id="s_devPrivacyUrl" value="${L.devPrivacyUrl}" placeholder="https://…"></div>
+    <div class="field"><label>Where buyers send data requests</label><div class="hint">An email address for access, correction or deletion requests.</div><input type="email" id="s_devContact" value="${L.devContact}" placeholder="data@…"></div>
+    <div class="field"><label>Wording of the news opt-in</label><div class="hint">Shown next to the unticked box on the shortlist email form. {dev} and {site} are filled in for you. Each opt-in keeps a copy of the exact wording they agreed to.</div><textarea id="s_marketingText">${L.marketingText}</textarea></div>
+    <div class="field"><label>Keep shortlist emails for</label><div class="hint">Older ones are deleted automatically.</div><div class="seg2" id="s_ret">${[6,12,24].map(m=>`<button data-ret="${m}" class="${L.retentionMonths===m?"on":""}">${m} months</button>`).join("")}</div></div>
+    <div class="field"><label>Website analytics</label><div class="hint">When on, website visitors are asked first. The sales office screen counts visits anonymously either way.</div><div class="seg2" id="s_an"><button data-an="1" class="${L.analyticsOnWebsite?"on":""}">On, with consent</button><button data-an="0" class="${L.analyticsOnWebsite?"":"on"}">Off</button></div></div>
+    <div class="field"><label>App provider</label><div class="hint">Named in the privacy notice as running the app for the developer.</div><input type="text" id="s_operatorDetails" value="${L.operatorDetails}"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn primary" data-savesettings>Save</button><a class="btn line" href="/files/site.html#/privacy" target="_blank" style="text-decoration:none;color:inherit">View privacy notice</a><a class="btn line" href="/files/site.html#/cookies" target="_blank" style="text-decoration:none;color:inherit">View cookie policy</a><span style="flex:1"></span><button class="btn line" data-resetdemo>Reset demo data</button></div>
+  </div>`;
+}
+function saveSettings(){ const g=id=>$("#"+id).value.trim(); const L=STORE.settings();
+  STORE.saveSettings({...L,devName:g("s_devName")||L.devName,devPrivacyUrl:g("s_devPrivacyUrl"),devContact:g("s_devContact"),marketingText:g("s_marketingText")||L.marketingText,operatorDetails:g("s_operatorDetails"),
+    retentionMonths:+($("#s_ret .on")?.dataset.ret||L.retentionMonths),analyticsOnWebsite:$("#s_an .on")?.dataset.an==="1"});
+  applyRetention(); toast("Saved. The privacy notice uses these straight away"); }
+
+function showView(id){ $("#drawer").classList.remove("on"); document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id===id)); document.querySelectorAll(".tabs [data-view]").forEach(b=>b.classList.toggle("on",b.dataset.view===id));
+  if(id==="vSubs") renderSubs(); if(id==="vInsights") renderInsights(); if(id==="vSettings") renderSettings(); history.replaceState(null,"","#"+id.slice(1).toLowerCase()); }
+document.addEventListener("click",e=>{ const t=e.target; let el;
+  if(el=t.closest("[data-view]")) return showView(el.dataset.view);
+  if(el=t.closest("[data-sf]")){ SS.f=el.dataset.sf; renderSubs(); return; }
+  if(el=t.closest("[data-sr]")){ SS.range=+el.dataset.sr; renderSubs(); return; }
+  if(el=t.closest("[data-sub]")) return openSub(el.dataset.sub);
+  if(el=t.closest("[data-gosub]")){ showView("vSubs"); return openSub(el.dataset.gosub); }
+  if(el=t.closest("[data-export]")) return exportSubs(el.dataset.export);
+  if(el=t.closest("[data-copy]")){ navigator.clipboard?.writeText(el.dataset.copy); toast("Email copied"); return; }
+  if(el=t.closest("[data-sar]")) return exportPerson(el.dataset.sar);
+  if(el=t.closest("[data-erase]")) return erasePerson(el.dataset.erase);
+  if(el=t.closest("[data-ir]")){ SI.range=+el.dataset.ir; renderInsights(); return; }
+  if(el=t.closest("[data-ret]")){ el.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===el)); return; }
+  if(el=t.closest("[data-an]")){ el.parentElement.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===el)); return; }
+  if(t.closest("[data-savesettings]")) return saveSettings();
+  if(t.closest("[data-resetdemo]")){ ["tsl3_subs","tsl3_events","tsl3_seeded"].forEach(k=>localStorage.removeItem(k)); seedDemo(DATA.plots,true); renderSettings(); $("#subCnt").textContent=STORE.subs().length; toast("Demo data reset"); }
+});
+$("#sq").oninput=e=>{ SS.q=e.target.value; renderSubs(); };
+addEventListener("storage",()=>{ const v=document.querySelector(".view.on")?.id; if(v==="vSubs") renderSubs(); if(v==="vInsights") renderInsights(); $("#subCnt").textContent=STORE.subs().length; });   // a submission on the site appears here live
+seedDemo(DATA.plots); applyRetention(); $("#subCnt").textContent=STORE.subs().length;
+{ const h=location.hash.slice(1); const m={subs:"vSubs",insights:"vInsights",settings:"vSettings"}[h]; if(m) showView(m); }
+addEventListener("beforeunload",e=>{ if(S.edits.size){ e.preventDefault(); e.returnValue=""; } });
+render();
+</script>
+</body>
+</html>

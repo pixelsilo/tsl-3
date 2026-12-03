@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Oaks · Tidy Space Lite 3 demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://use.typekit.net/eer7ycl.css">
+<style>
+/* =========================================================
+   BRAND THEME — the only block that changes per development
+   ========================================================= */
+:root,[data-theme="oaks"]{
+  --brand:#00374f;            /* primary: header text, buttons */
+  --on-brand:#ffffff;
+  --accent:#a24657;           /* hearts, highlights, active states */
+  --on-accent:#ffffff;
+  --tint:#fceae0;             /* warm wash for selected chips, badges */
+  --tint-2:#dbf6ef;           /* cool wash for media placeholders */
+  --paper:#fbf8f4;            /* page background */
+  --surface:#ffffff;
+  --line:rgba(0,55,79,.12);
+  --ink:#00374f;
+  --ink-soft:#4f6676;
+  --glass:rgba(255,255,255,.86);
+  --font-display:"quincy-cf","Fraunces",Georgia,serif;
+  --font-body:"Open Sans",system-ui,sans-serif;
+  --display-weight:400;
+  --radius:4px;               /* cards, panels */
+  --radius-control:4px;       /* buttons, chips, toggles */
+  --shadow:0 2px 6px rgba(0,30,45,.06),0 18px 40px rgba(0,30,45,.12);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+[data-theme="alt"]{
+  --brand:#20392b; --accent:#c8743a; --tint:#f4e6d3; --tint-2:#e3ece0; --paper:#f6f2ea; --surface:#fffdf9;
+  --line:rgba(32,57,43,.14); --ink:#1d2a21; --ink-soft:#5f6b60; --glass:rgba(255,253,249,.88);
+  --font-display:"Fraunces",Georgia,serif; --font-body:"Inter",system-ui,sans-serif; --display-weight:600;
+  --radius:18px; --radius-control:999px;
+}
+
+/* ========================= base ========================= */
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:var(--font-body);color:var(--ink);background:var(--paper);font-size:15px;-webkit-font-smoothing:antialiased;overflow:hidden;user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+.display{font-family:var(--font-display);font-weight:var(--display-weight);letter-spacing:-.01em;line-height:1.05}
+.soft{color:var(--ink-soft)}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-soft)}
+.press{transition:transform .12s var(--ease),background .15s,color .15s,box-shadow .15s}
+.press:active{transform:scale(.96)}
+svg.i{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+
+/* ========================= stage: full-bleed plan ========================= */
+#view-plan{position:fixed;inset:0}
+.planWrap{position:absolute;inset:0;overflow:hidden;background:var(--map-bg,#dfe6cf);touch-action:none}
+.plan{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.plan img{display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-50%) scale(var(--inv,1));min-width:28px;height:28px;padding:0 5px;border-radius:14px;border:2px solid #fff;color:#fff;font:700 10px/24px var(--font-body);text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:opacity .2s}
+.pin.off{opacity:.18}
+.pin.sel{z-index:5;box-shadow:0 0 0 4px var(--surface),0 0 0 7px var(--brand),0 6px 14px rgba(0,0,0,.35)}
+.pin.star::after{content:"★";position:absolute;top:-12px;right:-9px;color:var(--accent);font-size:14px;text-shadow:0 0 3px #fff}
+
+/* top bar floats over the plan */
+.topbar{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:16px;padding:16px 20px;z-index:10;pointer-events:none}
+.topbar>*{pointer-events:auto}
+.brandcard{display:flex;align-items:center;gap:14px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:12px 18px;border-radius:var(--radius);box-shadow:var(--shadow)}
+.brandcard .logo{height:28px;display:flex;color:var(--brand)}
+.brandcard .logo svg{height:100%;width:auto}
+.brandcard .logo svg path{fill:currentColor}
+.brandcard .dev{height:20px;opacity:.8;padding-left:14px;border-left:1px solid var(--line)}
+.sections{display:flex;gap:4px;background:var(--glass);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:6px;border-radius:calc(var(--radius-control) + 6px);box-shadow:var(--shadow);margin:0 auto}
+.sections button{height:44px;padding:0 18px;border-radius:var(--radius-control);font-weight:600;font-size:14px;color:var(--ink-soft);display:flex;align-items:center;gap:8px}
+.sections button.on{background:var(--brand);color:var(--on-brand)}
+.slbtn{height:56px;padding:0 20px;border-radius:var(--radius);background:var(--accent);color:var(--on-accent);display:flex;align-items:center;gap:10px;font-weight:700;box-shadow:var(--shadow)}
+.slbtn .n{background:rgba(255,255,255,.25);min-width:26px;height:26px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+
+/* homes panel (left, collapsible) */
+.homes{position:absolute;left:20px;top:100px;bottom:20px;width:420px;background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;z-index:8;transition:transform .35s var(--ease)}
+.homes.collapsed{transform:translateX(calc(-100% - 20px))}
+.homes-head{padding:18px 18px 12px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--line)}
+.homes-head .row{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.homes-head h1{margin:0;font-size:34px}
+.quick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px;padding:0 18px}
+.qchip{height:44px;padding:0 16px;border-radius:var(--radius-control);background:var(--surface);border:1px solid var(--line);font-weight:600;font-size:14px;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.qchip.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.qchip .badge{background:var(--accent);color:var(--on-accent);border-radius:10px;min-width:20px;height:20px;font-size:11px;display:inline-flex;align-items:center;justify-content:center}
+.cards{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.collapse{position:absolute;right:-44px;top:50%;width:44px;height:72px;margin-top:-36px;background:var(--glass);backdrop-filter:blur(14px);border-radius:0 var(--radius) var(--radius) 0;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
+.homes.collapsed .collapse svg{transform:rotate(180deg)}
+
+/* plot card: horizontal, touch friendly */
+.card{display:grid;grid-template-columns:132px 1fr;gap:0;background:var(--surface);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);text-align:left;width:100%;min-height:124px;position:relative}
+.card.active{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.card .ph{position:relative;background:var(--tint-2)}
+.card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .tx{padding:12px 14px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.card .nm{font-size:21px}
+.card .meta{font-size:13px;color:var(--ink-soft)}
+.card .bottom{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.price{font-weight:700;font-size:18px}
+.price.poa{font-weight:600;font-size:14px;color:var(--ink-soft)}
+.pstat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700}
+.heart{position:absolute;top:8px;left:8px;width:44px;height:44px;border-radius:50%;background:var(--glass);display:flex;align-items:center;justify-content:center}
+.heart svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:2}
+/* the one heart used everywhere: outline when not saved, filled when saved */
+.hi{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:2;flex:none;display:block}
+.hi.on{fill:var(--accent)}
+.btn.accent .hi{stroke:currentColor}.btn.accent .hi.on{fill:currentColor}
+.btn .hi+span{margin-left:2px}
+.heart.on svg{fill:var(--accent)}
+.cbadge{position:absolute;left:8px;bottom:8px;background:var(--accent);color:var(--on-accent);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 7px;border-radius:var(--radius-control)}
+
+/* map controls */
+.mapctl{position:absolute;right:20px;bottom:20px;display:flex;flex-direction:column;gap:8px;z-index:7}
+.mapctl button{width:56px;height:56px;border-radius:var(--radius);background:var(--glass);backdrop-filter:blur(14px);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
+.key{position:absolute;right:92px;bottom:20px;z-index:7;background:var(--glass);backdrop-filter:blur(14px);box-shadow:var(--shadow);border-radius:var(--radius);padding:12px 16px;display:flex;gap:16px;font-size:13px;font-weight:600}
+.key span{display:inline-flex;align-items:center;gap:7px}
+
+/* ========================= filter sheet ========================= */
+.sheet{position:absolute;left:20px;top:100px;bottom:20px;width:420px;background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);z-index:9;display:flex;flex-direction:column;transform:translateX(calc(-100% - 40px));transition:transform .35s var(--ease)}
+.sheet.open{transform:none}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:18px;border-bottom:1px solid var(--line)}
+.sheet-body{flex:1;overflow-y:auto;padding:6px 18px 18px}
+.fgroup{padding:18px 0;border-bottom:1px solid var(--line)}
+.fgroup h3{margin:0 0 12px;font-size:20px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px}
+.seg button{height:64px;border-radius:var(--radius-control);border:1.5px solid var(--line);background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:20px}
+.seg button small{font-size:11px;font-weight:600;color:var(--ink-soft)}
+.seg button.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.seg button.on small{color:inherit;opacity:.8}
+.seg button:disabled{opacity:.35}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{min-height:64px;padding:12px 14px;border-radius:var(--radius-control);border:1.5px solid var(--line);background:var(--paper);text-align:left;display:flex;flex-direction:column;justify-content:center}
+.tile b{font-size:15px}
+.tile small{color:var(--ink-soft);font-size:12px}
+.tile.on{border-color:var(--brand);background:var(--tint);box-shadow:inset 0 0 0 1px var(--brand)}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.switch{width:64px;height:38px;border-radius:19px;background:var(--line);position:relative;flex:none;transition:background .2s}
+.switch::after{content:"";position:absolute;left:4px;top:4px;width:30px;height:30px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:transform .2s var(--ease)}
+.switch.on{background:var(--accent)}
+.switch.on::after{transform:translateX(26px)}
+.range{position:relative;height:56px;margin:4px 14px 0}
+.range .track{position:absolute;left:0;right:0;top:26px;height:4px;border-radius:2px;background:var(--line)}
+.range .fill{position:absolute;top:26px;height:4px;background:var(--brand);border-radius:2px}
+.range input{position:absolute;left:-14px;right:-14px;width:calc(100% + 28px);top:0;height:56px;margin:0;background:none;pointer-events:none;-webkit-appearance:none;appearance:none}
+.range input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:40px;height:40px;border-radius:50%;background:var(--surface);border:3px solid var(--brand);box-shadow:0 2px 8px rgba(0,0,0,.2);cursor:grab}
+.range input::-moz-range-thumb{pointer-events:auto;width:34px;height:34px;border-radius:50%;background:var(--surface);border:3px solid var(--brand);cursor:grab}
+.rangevals{display:flex;justify-content:space-between;font-weight:700;font-size:18px}
+.sheet-foot{padding:14px 18px;border-top:1px solid var(--line);display:flex;gap:10px}
+.btn{height:56px;padding:0 22px;border-radius:var(--radius-control);font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:15px}
+.btn.primary{background:var(--brand);color:var(--on-brand)}
+.btn.accent{background:var(--accent);color:var(--on-accent)}
+.btn.line{border:1.5px solid var(--brand);color:var(--brand);background:transparent}
+.btn.quiet{background:var(--paper);color:var(--ink)}
+.btn.wide{flex:1}
+.sortseg{display:flex;flex-direction:column;gap:6px}
+.sortseg button{height:52px;border-radius:var(--radius-control);border:1.5px solid var(--line);background:var(--paper);text-align:left;padding:0 16px;font-weight:600;display:flex;align-items:center;justify-content:space-between}
+.sortseg button.on{border-color:var(--brand);background:var(--tint)}
+
+/* ========================= peek panel (right) ========================= */
+.peek{position:absolute;right:20px;top:100px;width:400px;max-height:calc(100% - 120px);background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);z-index:9;display:flex;flex-direction:column;overflow:hidden;transform:translateX(calc(100% + 40px));transition:transform .35s var(--ease)}
+.peek.open{transform:none}
+.peek .media{position:relative;aspect-ratio:16/11;background:var(--tint-2)}
+.peek .media img{width:100%;height:100%;object-fit:cover;display:block}
+.peek .close{position:absolute;right:10px;top:10px;width:48px;height:48px;border-radius:50%;background:var(--glass);display:flex;align-items:center;justify-content:center}
+.peek .pbody{padding:18px;display:flex;flex-direction:column;gap:14px;overflow-y:auto;flex:1;min-height:0}
+.peek .pfoot{display:grid;grid-template-columns:auto 1fr;gap:8px;padding:12px 18px 18px;border-top:1px solid var(--line);background:var(--surface)}
+.peek .media{flex:none}
+@media (max-height:900px){.peek .media{aspect-ratio:16/9}.peek h2{font-size:28px}.ql{height:52px}}
+.peek h2{margin:0;font-size:34px}
+.statpill{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:var(--radius-control);background:var(--paper);font-size:12px;font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fact{background:var(--paper);border-radius:var(--radius-control);padding:10px 12px}
+.fact small{display:block;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft)}
+.fact b{font-size:17px}
+.quicklinks{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.ql{white-space:nowrap}
+.ql{height:64px;border-radius:var(--radius-control);border:1.5px solid var(--line);display:flex;align-items:center;gap:10px;padding:0 14px;font-weight:600;text-align:left;background:var(--surface)}
+.ql svg{color:var(--accent)}
+
+/* ========================= street tour ========================= */
+#view-street{position:fixed;inset:0;z-index:19;background:#0f1a20;display:none;flex-direction:column}
+#view-street.on{display:flex}
+#view-street .pp-top{justify-content:space-between}
+#view-street .st-title{color:#fff;text-align:center}
+#view-street .st-title b{font-family:var(--font-display);font-size:24px;font-weight:400;display:block;line-height:1.1}
+#view-street .st-title small{opacity:.75;font-size:13px}
+/* native street view (test) */
+.nsv{position:absolute;inset:0;background:#0f1a20}
+.spin{position:absolute;left:0;top:0;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.spin .tag{display:flex;align-items:center;gap:8px;background:var(--surface);color:var(--ink);padding:7px 12px 7px 9px;border-radius:var(--radius-control);box-shadow:0 4px 14px rgba(0,0,0,.35);white-space:nowrap;font-size:13px;font-weight:600;transition:transform .15s var(--ease)}
+.spin:hover .tag{transform:translateY(-2px)}
+.spin .tag b{font-family:var(--font-display);font-weight:var(--display-weight);font-size:18px;line-height:1}
+.spin .dot{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.2);flex:none}
+.spin .stem{width:2px;height:24px;background:#fff;box-shadow:0 0 4px rgba(0,0,0,.45)}
+.spin .foot{width:14px;height:14px;border-radius:50%;background:var(--c);border:3px solid #fff;margin-top:-3px;box-shadow:0 0 6px rgba(0,0,0,.4)}
+.spin.dim .tag{background:rgba(255,255,255,.78)}
+.spin.on .tag{box-shadow:0 0 0 3px var(--accent),0 4px 14px rgba(0,0,0,.35)}
+.snav{position:absolute;left:0;top:0;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:rgba(15,26,32,.35);border:2px solid rgba(255,255,255,.9);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.snav svg{width:30px;height:30px;stroke:#fff;stroke-width:2.5;fill:none}
+.snav:hover{background:rgba(15,26,32,.6)}
+.snav{transition:transform .12s var(--ease),background .15s;touch-action:none}
+.snav:active,.snav.down{transform:translate(-50%,-50%) scale(.92);background:rgba(15,26,32,.7)}
+.spin{touch-action:none}
+.scard{position:absolute;left:20px;bottom:20px;width:360px;max-height:calc(100% - 40px);background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);overflow:auto;z-index:5;transform:translateY(calc(100% + 40px));transition:transform .35s var(--ease)}
+.scard.open{transform:none}
+.scard img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.scard .b{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.stest{position:absolute;right:20px;bottom:20px;z-index:4;background:rgba(0,0,0,.6);color:#fff;font-size:12px;padding:8px 14px;border-radius:var(--radius-control);display:flex;gap:10px;align-items:center}
+.stest button{color:#fff;text-decoration:underline;font-weight:700;font-size:12px}
+/* .pp-media > * fills the area by default; these two must not */
+#view-street .pp-media>.scard{inset:auto 20px 20px auto;left:20px;right:auto;height:auto}
+#view-street .pp-media>.stest{inset:auto 20px 20px auto;height:auto}
+@media (max-width:860px){ #view-street .pp-media>.scard{left:0;right:0;bottom:0;width:auto;border-radius:20px 20px 0 0;max-height:70%} #view-street .pp-media>.stest{right:10px;bottom:auto;top:10px} }
+
+.streetcta{position:absolute;left:20px;top:20px;z-index:6;display:flex;align-items:center;gap:12px;padding:8px 18px 8px 8px;border-radius:calc(var(--radius) + 4px);background:var(--glass);backdrop-filter:blur(14px);box-shadow:var(--shadow);text-align:left}
+.streetcta .ic{width:44px;height:44px;border-radius:var(--radius-control);background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center}
+.streetcta b{display:block;font-size:15px}.streetcta small{display:block;font-size:12px;color:var(--ink-soft)}
+
+/* ========================= plot page ========================= */
+#view-plot{position:fixed;inset:0;background:var(--paper);z-index:20;display:none;grid-template-columns:minmax(0,1fr) 440px}
+#view-plot.on{display:grid}
+.pp-stage{position:relative;background:#0f1a20;overflow:hidden;display:flex;flex-direction:column}
+.pp-top{display:flex;gap:10px;z-index:4;align-items:center;padding:16px 20px;background:var(--brand)}
+.pp-tabs{display:flex;gap:4px;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);padding:6px;border-radius:calc(var(--radius-control) + 6px);margin:0 auto}
+.pp-tabs button{height:48px;padding:0 20px;border-radius:var(--radius-control);color:#fff;font-weight:600;display:flex;align-items:center;gap:8px}
+.pp-tabs button.on{background:#fff;color:var(--brand)}
+.roundbtn{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.pp-media{flex:1;position:relative}
+.pp-media>*:not(.hint){position:absolute;inset:0}
+.pp-photo img{width:100%;height:100%;object-fit:cover}
+.pp-fp{background:#fff;overflow:hidden;touch-action:none}
+.pp-fp .inner{position:absolute;left:0;top:0;transform-origin:0 0}
+.pp-fp img{display:block;pointer-events:none}
+.pp-tour iframe{width:100%;height:100%;border:0}
+.hint.fade{animation:hintout .5s 3.5s forwards}@keyframes hintout{to{opacity:0}}
+.hint{position:absolute;left:50%;top:16px;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;padding:10px 16px;border-radius:var(--radius-control);font-size:13px;font-weight:600;pointer-events:none;z-index:3}
+.pp-side{overflow-y:auto;padding:28px;display:flex;flex-direction:column;gap:18px;background:var(--surface)}
+.pp-side h1{margin:0;font-size:48px}
+.pp-price{font-size:32px;font-weight:700}
+.pp-nav{display:flex;gap:8px}
+.feature{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line);font-weight:600}
+.feature svg{color:var(--accent)}
+.qrbox{display:flex;gap:16px;align-items:center;padding:16px;border-radius:var(--radius);background:var(--tint)}
+.qrbox img{width:104px;height:104px;background:#fff;padding:6px;border-radius:var(--radius-control)}
+
+/* ========================= shortlist + compare ========================= */
+.scrim{position:fixed;inset:0;background:rgba(0,20,30,.35);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+.scrim.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;right:0;top:0;bottom:0;width:min(520px,100%);background:var(--surface);z-index:31;transform:translateX(100%);transition:transform .35s var(--ease);display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dh{display:flex;align-items:center;gap:12px;padding:20px;border-bottom:1px solid var(--line)}
+.db{flex:1;overflow-y:auto}
+.x{width:52px;height:52px;border-radius:50%;background:var(--paper);display:flex;align-items:center;justify-content:center;flex:none}
+.sl{display:grid;grid-template-columns:110px 1fr auto;gap:14px;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line)}
+.sl img{width:110px;height:78px;object-fit:cover;border-radius:var(--radius-control);background:var(--tint-2)}
+.emailbox{margin:20px;padding:20px;border-radius:var(--radius);background:var(--tint);display:flex;flex-direction:column;gap:12px}
+.emailbox input[type=email]{height:56px;border-radius:var(--radius-control);border:1.5px solid var(--line);padding:0 16px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink);user-select:text}
+.emailPreview{margin:0 20px 24px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:13px}
+.emailPreview .eh{background:var(--brand);padding:16px;display:flex}
+.emailPreview .eh svg{height:22px;width:auto}.emailPreview .eh svg path{fill:#fff}
+.emailPreview .er{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.emailPreview .er img{width:80px;height:56px;object-fit:cover}
+.cmp{position:fixed;inset:0;z-index:40;background:var(--paper);display:none;flex-direction:column}
+.cmp.on{display:flex}
+.cmp-top{display:flex;align-items:center;gap:16px;padding:14px 20px;background:var(--brand);color:var(--on-brand);flex:none}
+.cmp-top h1{margin:0;font-size:30px;line-height:1}
+.cmp-top .sub{font-size:13px;opacity:.75;margin-top:4px}
+.cmp-top .sp{flex:1}
+.cmp-top .tog{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;padding:8px 14px;border-radius:var(--radius-control);background:rgba(255,255,255,.12)}
+.cmp-top .tog i{width:38px;height:22px;border-radius:11px;background:rgba(255,255,255,.3);position:relative;flex:none;transition:background .2s}
+.cmp-top .tog i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.cmp-top .tog.on i{background:var(--accent)}.cmp-top .tog.on i::after{transform:translateX(16px)}
+.cmp-body{flex:1;min-height:0;display:grid;grid-template-columns:340px minmax(0,1fr)}
+.cmp-side{background:var(--surface);border-right:1px solid var(--line);overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:22px}
+.cmp-side h3{margin:0 0 10px;font-size:20px}
+.mini{position:relative;aspect-ratio:4/3;overflow:hidden;border-radius:var(--radius);background:var(--tint-2)}
+.mini .in{position:absolute;left:0;top:0}
+.mini .in img{display:block;width:100%;height:100%}
+.mk{position:absolute;transform:translate(-50%,-100%);background:var(--brand);color:var(--on-brand);font:700 12px/1 var(--font-body);padding:6px 8px;border-radius:var(--radius-control);box-shadow:0 2px 8px rgba(0,0,0,.3);white-space:nowrap}
+.mk::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:inherit;border-top-color:var(--brand)}
+.mk.fav{background:var(--accent)}.mk.fav::after{border-top-color:var(--accent)}
+.glance{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.glance li{display:flex;gap:10px;font-size:14px;line-height:1.45}
+.glance li .i{flex:none;width:20px;height:20px;color:var(--accent);margin-top:1px}
+.glance li.warn .i{color:#c05600}
+.sendbox{background:var(--tint);border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;gap:10px}
+.sendbox input{height:50px;border-radius:var(--radius-control);border:1.5px solid var(--line);padding:0 14px;font:inherit;font-size:16px;background:var(--surface);color:var(--ink);user-select:text}
+.board{overflow:auto;min-height:0}
+.bgrid{display:grid;grid-template-columns:repeat(var(--n),minmax(240px,1fr));min-width:min-content;padding:0 20px 40px;column-gap:14px}
+.hc{position:sticky;top:0;z-index:3;background:var(--paper);padding:18px 0 14px}
+.hcard{background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,30,45,.08);height:100%;display:flex;flex-direction:column}
+.hcard.fav{box-shadow:0 0 0 2px var(--accent),0 8px 24px rgba(0,30,45,.12)}
+.hcard .ph{position:relative;aspect-ratio:16/9;background:var(--tint-2);display:block;width:100%}
+.hcard .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.hcard .ph .warnchip{position:absolute;left:8px;bottom:8px;background:#fff;color:#a04400;font-size:12px;font-weight:700;padding:4px 8px;border-radius:var(--radius-control)}
+.hcard .hb{padding:12px 14px;display:flex;flex-direction:column;gap:2px;flex:1}
+.hcard .hb .nm{font-size:28px}
+.hcard .acts{display:flex;gap:8px;padding:0 14px 14px}
+.favbtn{flex:1;height:42px;border-radius:var(--radius-control);border:1.5px solid var(--line);font-weight:600;font-size:13px;display:flex;align-items:center;justify-content:center;gap:6px}
+.favbtn.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.rmbtn{width:42px;height:42px;border-radius:var(--radius-control);border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;flex:none}
+.addcard{border:2px dashed var(--line);border-radius:var(--radius);height:100%;min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--ink-soft);font-weight:600;padding:20px;text-align:center}
+.addcard .plus{width:52px;height:52px;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--brand)}
+.lab{grid-column:1/-1;padding:18px 0 8px;border-top:1px solid var(--line)}
+.lab>span{position:sticky;left:20px;display:inline-flex;align-items:center;gap:12px}
+.lab .eyebrow{font-size:12px}
+.lab.sec{border-top:0;padding-top:26px}.lab.sec>span{font-family:var(--font-display);font-weight:var(--display-weight);font-size:22px;color:var(--ink)}
+.cell{padding:0 4px 16px;min-width:0}
+.cell.fav{background:linear-gradient(var(--tint),var(--tint)) 0 0/100% 100% no-repeat;border-radius:0;margin:0 -7px;padding-left:11px;padding-right:11px}
+.val{font-size:20px;font-weight:700;display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.val.txt{font-size:16px;font-weight:600}
+.val.none{font-size:15px;font-weight:600;color:var(--ink-soft)}
+.best{font-size:11px;font-weight:700;background:var(--brand);color:var(--on-brand);padding:3px 8px;border-radius:var(--radius-control);letter-spacing:.02em}
+.bar{height:6px;background:rgba(0,0,0,.07);border-radius:3px;margin-top:10px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:3px}
+.cell.fav .bar i{background:var(--accent)}
+.delta{font-size:13px;margin-top:6px;color:var(--ink-soft);font-weight:600}
+.delta.up{color:#3c7d00}.delta.down{color:#b8322f}
+.yes{color:#3c7d00}.no{color:var(--ink-soft)}
+.fpcell{display:block;width:100%;aspect-ratio:4/3;background:#fff;border-radius:var(--radius);border:1px solid var(--line);overflow:hidden}
+.fpcell img{width:100%;height:100%;object-fit:contain}
+.linkbtn{font-size:13px;font-weight:700;color:var(--accent);display:inline-flex;gap:4px;align-items:center}
+.exp{display:flex;flex-direction:column;gap:8px}
+.exp .btn{height:46px;justify-content:flex-start;gap:10px;padding:0 14px}
+.cmp-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px;gap:10px}
+.fpx{position:fixed;inset:0;z-index:45;background:var(--paper);display:none;flex-direction:column}
+.fpx.on{display:flex}
+.fpx .top{display:flex;align-items:center;gap:14px;padding:12px 20px;background:var(--brand);color:var(--on-brand);flex:none;flex-wrap:wrap}
+.fpx .top h2{margin:0;font-size:26px}
+.fpx .note{font-size:13px;opacity:.75;display:flex;align-items:center;gap:6px}
+.fseg{display:flex;gap:4px;background:rgba(255,255,255,.12);padding:4px;border-radius:calc(var(--radius-control) + 4px)}
+.fseg button{padding:8px 14px;border-radius:var(--radius-control);font-weight:600;font-size:14px;color:inherit}
+.fseg button.on{background:var(--on-brand);color:var(--brand)}
+.fpx .tog{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600;padding:8px 14px;border-radius:var(--radius-control);background:rgba(255,255,255,.12)}
+.fpx .tog i{width:38px;height:22px;border-radius:11px;background:rgba(255,255,255,.3);position:relative;flex:none;transition:background .2s}
+.fpx .tog i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.fpx .tog.on i{background:var(--accent)}.fpx .tog.on i::after{transform:translateX(16px)}
+.two{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px}
+.fpane{display:flex;flex-direction:column;min-height:0;background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 3px rgba(0,30,45,.1)}
+.fpane .fh{display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line);flex:none;min-height:64px}
+.fpane .fh .who{min-width:0}
+.fpane .fh .who b{font-size:26px;display:block;line-height:1}
+.fpane .fh .who span{font-size:13px}
+.chips{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
+.chips button{min-width:48px;height:42px;padding:0 10px;border-radius:var(--radius-control);border:1.5px solid var(--line);font-weight:700;font-size:13px;color:var(--ink)}
+.chips button.on{background:var(--brand);border-color:var(--brand);color:var(--on-brand)}
+.chips button:disabled{opacity:.3}
+.fz{flex:1;min-height:0;position:relative;overflow:hidden;background:#fff;touch-action:none;cursor:grab}
+.fz:active{cursor:grabbing}
+.fz img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none}
+.fzc{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.fzc button{width:46px;height:46px;border-radius:var(--radius-control);background:var(--glass);backdrop-filter:blur(8px);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;color:var(--ink)}
+.fhint{position:absolute;left:12px;bottom:14px;font-size:12px;color:var(--ink-soft);background:var(--glass);padding:6px 10px;border-radius:var(--radius-control)}
+.allrow{flex:1;min-height:0;display:flex;gap:12px;padding:12px;overflow-x:auto;scroll-snap-type:x proximity}
+.allrow .fpane{flex:none;width:calc(100vh - 170px);max-width:85vw;scroll-snap-align:start}
+.allrow .fz{flex:none;aspect-ratio:1}
+.sbs{margin-left:auto;height:42px;padding:0 14px;border-radius:var(--radius-control);border:1.5px solid var(--line);font-weight:700;font-size:13px;color:var(--ink);white-space:nowrap}
+@media (max-width:860px){
+  .fpx .top{padding:10px 14px;gap:10px}.fpx .top h2{font-size:22px}.fpx .note{display:none}
+  .two{grid-template-columns:1fr;grid-template-rows:1fr 1fr;padding:8px;gap:8px}
+  .fpane .fh{padding:8px 10px;min-height:56px}.fpane .fh .who b{font-size:22px}
+  .chips button{min-width:42px;height:38px}
+  .allrow{flex-direction:column;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y proximity;padding:8px}
+  .allrow .fpane{width:100%;max-width:none}
+  .fhint{display:none}
+}
+@media (max-width:860px){
+  .cmp-top{flex-wrap:wrap}.cmp-top h1{font-size:24px}
+  .cmp-body{display:flex;flex-direction:column;overflow-y:auto}
+  .cmp-side{order:2;border-right:0;overflow:visible}
+  .board{overflow-x:auto;overflow-y:visible;flex:none}
+  .bgrid{grid-template-columns:repeat(var(--n),minmax(170px,1fr));padding:0 14px 20px}
+  .lab>span{left:14px}
+  .hc{position:static}
+}
+
+/* screensaver / toast / demo bar */
+.saver{position:fixed;inset:0;z-index:60;background:#000 center/cover no-repeat;display:none;color:#fff;cursor:pointer}
+.saver.on{display:flex;align-items:flex-end;animation:kb 30s ease-in-out infinite alternate}
+@keyframes kb{from{background-size:110%}to{background-size:125%}}
+.saver .in{padding:60px;width:100%;background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.saver .logo{height:70px;display:flex}.saver .logo svg{height:100%;width:auto}.saver .logo svg path{fill:#fff}
+.toast{position:fixed;left:50%;top:24px;transform:translate(-50%,-140px);background:var(--brand);color:var(--on-brand);padding:16px 22px;border-radius:var(--radius);z-index:70;transition:transform .3s var(--ease);font-weight:600;box-shadow:var(--shadow)}
+.toast.on{transform:translate(-50%,0)}
+/* consent banner: both choices equally easy */
+.cbanner{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));width:min(720px,calc(100% - 24px));background:var(--surface);color:var(--ink);border-radius:var(--radius);box-shadow:0 10px 40px rgba(0,20,30,.28);z-index:65;padding:18px 20px;display:flex;gap:18px;align-items:center;transition:transform .35s var(--ease)}
+.cbanner.on{transform:translate(-50%,0)}
+.cbanner p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--ink-soft)}
+.cbanner a{color:var(--ink);font-weight:600}
+.cbanner .acts{display:flex;gap:8px;flex:none}
+.cbanner .acts .btn{height:48px;padding:0 18px;background:var(--brand);color:var(--on-brand);border:0;white-space:nowrap}
+/* legal pages */
+#view-legal{position:fixed;inset:0;z-index:55;background:var(--paper);display:none;flex-direction:column}
+#view-legal.on{display:flex}
+#view-legal .pp-top{justify-content:space-between;flex:none}
+.legal{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.legal .in{max-width:780px;margin:0 auto;padding:32px 24px 80px;font-size:15px;line-height:1.65;user-select:text}
+.legal h1{font-size:44px;margin:0 0 6px}
+.legal h2{font-size:24px;margin:34px 0 8px}
+.legal p,.legal li{color:var(--ink)}
+.legal .meta{color:var(--ink-soft);font-size:13px;margin-bottom:22px}
+.legal table{width:100%;border-collapse:collapse;font-size:14px;margin:10px 0}
+.legal th,.legal td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+.legal th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-soft)}
+.legal code{font-size:13px;background:var(--tint);padding:1px 6px;border-radius:4px}
+.legal .draft{background:#fff4d6;border:1px solid #e8b931;border-radius:var(--radius);padding:10px 14px;font-size:13px;margin-bottom:18px}
+.legal .choice{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin:14px 0}
+.legal .choice .btn{height:46px}
+.footlinks{display:flex;gap:16px;justify-content:center;padding:10px 14px;font-size:12px;border-top:1px solid var(--line);flex:none}
+.footlinks a,.footlinks button{color:var(--ink-soft);text-decoration:none;font-size:12px;font-weight:600}
+.footlinks a:hover,.footlinks button:hover{color:var(--ink)}
+.kiosk .kiosk-hide{display:none}
+.kiosk-only{display:none!important}
+.kiosk .kiosk-only{display:flex!important}
+.kreset{height:40px;padding:0 14px;border-radius:var(--radius-control);background:var(--glass);color:var(--ink-soft);font-size:13px;font-weight:600;align-items:center;gap:8px;box-shadow:var(--shadow);margin-right:8px}
+.kreset svg{width:16px;height:16px}
+.kdlg{position:fixed;inset:0;z-index:66;background:rgba(10,20,26,.5);display:none;align-items:center;justify-content:center;padding:20px}
+.kdlg.on{display:flex}
+.kdlg .box{background:var(--surface);border-radius:var(--radius);padding:24px;width:min(460px,100%);box-shadow:var(--shadow);display:flex;flex-direction:column;gap:14px}
+.kdlg h2{margin:0;font-size:30px}
+.kdlg .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.kdlg .row .btn{height:56px}
+.fine{font-size:12px;line-height:1.5;color:var(--ink-soft)}
+.fine a{color:var(--ink);font-weight:600}
+/* the email they receive (demo preview) */
+.mailx{position:fixed;inset:0;z-index:60;background:rgba(10,20,26,.55);display:none;align-items:center;justify-content:center;padding:20px}
+.mailx.on{display:flex}
+.mailx .mcard{background:var(--surface);border-radius:var(--radius);width:min(560px,100%);max-height:100%;overflow:auto;box-shadow:var(--shadow)}
+.mailx .demo-note{padding:14px 18px;background:var(--tint);font-size:13px;display:flex;gap:12px;align-items:center}
+.mailx .em{margin:18px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;font-size:14px}
+.mailx .em .eh{background:var(--brand);padding:16px}.mailx .em .eh svg{height:24px;width:auto}.mailx .em .eh svg path{fill:#fff}
+.mailx .em .er{display:flex;gap:12px;padding:12px 16px;border-top:1px solid var(--line);align-items:center}
+.mailx .em .er img{width:84px;height:58px;object-fit:cover;border-radius:4px}
+.mailx .em .ef{padding:14px 16px;border-top:1px solid var(--line);font-size:12px;color:var(--ink-soft);line-height:1.5}
+@media (max-width:860px){ .cbanner{flex-direction:column;align-items:stretch;bottom:0;border-radius:16px 16px 0 0;width:100%} .cbanner .acts .btn{flex:1} .legal h1{font-size:34px} }
+
+.demo{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:80;background:#111;color:#fff;border-radius:12px;padding:8px;font:12px system-ui;display:flex;gap:6px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.3)}
+.demo b{padding:0 6px}
+.demo button{background:#333;color:#fff;padding:8px 10px;border-radius:8px;font:12px system-ui}
+.demo button.on{background:#fff;color:#111}
+.demo .hidebtn{background:none;color:#888;padding:8px 6px}
+
+
+/* ===== v3 layout: header bar, list column, map in its own centred area ===== */
+#view-plan{display:grid;grid-template-rows:auto 1fr}
+.topbar{position:static;padding:12px 20px;background:var(--surface);border-bottom:1px solid var(--line)}
+.brandcard{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;padding:0}
+.sections{background:var(--paper);box-shadow:none}
+.slbtn{height:52px;box-shadow:none}
+.main{display:grid;grid-template-columns:440px 1fr;min-height:0}
+.homes{position:relative;left:auto;top:auto;bottom:auto;width:auto;background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-radius:0;border-right:1px solid var(--line);min-height:0;overflow:hidden}
+.homes-head{padding:20px 20px 16px;gap:14px}
+.quick{display:flex;flex-direction:column;gap:10px;margin:0;padding:0;overflow:visible}
+.qrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qbtn,.qtoggle{height:52px;border-radius:var(--radius-control);border:1.5px solid var(--line);background:var(--surface);display:flex;align-items:center;justify-content:center;gap:10px;font-weight:600;font-size:14px}
+.qbtn.on{border-color:var(--brand);background:var(--tint)}
+.qbtn .badge{background:var(--accent);color:var(--on-accent);border-radius:10px;min-width:22px;height:22px;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+.switch.sm{width:44px;height:26px;border-radius:13px}
+.switch.sm::after{width:20px;height:20px;left:3px;top:3px}
+.switch.sm.on::after{transform:translateX(18px)}
+.bedseg{display:grid;gap:0;border:1.5px solid var(--line);border-radius:var(--radius-control);overflow:hidden;background:var(--surface)}
+.bedseg button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:18px;line-height:1;border-left:1px solid var(--line)}
+.bedseg button:first-child{border-left:0;font-size:15px}
+.bedseg button small{font-size:10px;font-weight:600;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.08em;margin-top:4px}
+.bedseg button.on{background:var(--brand);color:var(--on-brand)}
+.bedseg button.on small{color:inherit;opacity:.75}
+.cards{padding:16px 20px 24px}
+.sheet{position:absolute;left:0;top:0;bottom:0;width:100%;border-radius:0;box-shadow:none;transform:translateX(-101%)}
+.mapArea{position:relative;min-height:0;overflow:hidden;background:var(--map-bg,var(--paper))}
+.planWrap{inset:0;background:var(--map-bg,var(--paper))}
+.peek{top:20px;right:20px;max-height:calc(100% - 40px)}
+/* map tools live on the left edge: the quick look opens on the right and must never cover them */
+.mapctl{right:auto;left:20px}
+.key{right:auto;left:96px;max-width:calc(100% - 116px);flex-wrap:wrap}
+
+
+/* ===== refinements ===== */
+.card{grid-template-columns:150px 1fr;min-height:138px;flex:none}
+.card.flash{animation:flash 1.2s var(--ease)}
+@keyframes flash{0%,40%{box-shadow:0 0 0 3px var(--accent)}100%{box-shadow:0 0 0 0 transparent}}
+.phstat{position:absolute;left:8px;bottom:8px;display:inline-flex;align-items:center;gap:6px;background:var(--glass);backdrop-filter:blur(8px);padding:5px 9px;border-radius:var(--radius-control);font-size:11px;font-weight:700}
+.cbadge{top:8px;bottom:auto}
+.toprow{display:flex;align-items:center;justify-content:space-between;margin:-6px -6px -4px 0}
+.heart2{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%}
+.heart2 svg{width:22px;height:22px;stroke:var(--accent);fill:none;stroke-width:2}
+.heart2.on svg{fill:var(--accent)}
+.heart2:active{background:var(--tint)}
+.specs{display:flex;flex-wrap:nowrap;overflow:hidden;white-space:nowrap;gap:4px 14px;font-size:13px;color:var(--ink-soft);margin-top:2px}
+.specs span{display:inline-flex;align-items:center;gap:5px}
+.specs svg.i{width:16px;height:16px}
+.card .sty b{color:var(--ink);font-weight:600}
+.card .toprow .nm{font-size:24px;line-height:1.1}
+.card .sty{font-size:13px;color:var(--ink-soft);margin-top:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.specs .ty{padding-left:12px;border-left:1px solid var(--line)}
+.has{display:flex;gap:6px;color:var(--ink-soft)}
+.has svg.i{width:17px;height:17px}
+.achips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.achip{height:36px;padding:0 6px 0 12px;border-radius:var(--radius-control);background:var(--tint);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.achip svg.i{width:16px;height:16px}
+.link{color:var(--accent);font-weight:700;font-size:13px;padding:8px 4px}
+.resline{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--ink-soft);margin-bottom:-6px}
+.resline b{color:var(--ink)}
+.key{padding:6px;gap:4px}
+.key button{height:44px;padding:0 12px;border-radius:var(--radius-control);display:inline-flex;align-items:center;gap:7px;font-weight:600;font-size:13px}
+.key button.offk{opacity:.4;text-decoration:line-through}
+.blockpin{display:flex;align-items:center;gap:5px;height:34px;border-radius:var(--radius-control);padding:0 10px 0 7px;font-size:11px;white-space:nowrap;min-width:0}
+.blockpin svg.i{width:16px;height:16px;stroke:#fff}
+.unitlist{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+.unit{display:flex;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1px solid var(--line);text-align:left;gap:10px}
+.swipe{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;height:100%;scrollbar-width:none}
+.swipe::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;height:100%}
+.slide img{width:100%;height:100%;object-fit:cover;display:block}
+.slide.fp{background:#fff}.slide.fp img{object-fit:contain;padding:10px}
+.dots{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);display:flex;gap:6px}
+.dots span{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.6);box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+.dots span.on{background:#fff;width:20px;border-radius:4px}
+.swipehint{position:absolute;right:10px;bottom:10px;background:var(--glass);padding:5px 9px;border-radius:var(--radius-control);font-size:11px;font-weight:700}
+.peek .heart{display:none}
+
+/* ========================= phone ========================= */
+.handle{display:none}
+@media (max-width: 860px){
+  body{font-size:14px}
+  .topbar{padding:10px;gap:8px}
+  .brandcard{padding:10px 12px}.brandcard .logo{height:22px}.brandcard .dev{display:none}
+  .sections{display:none}
+  .slbtn{height:48px;padding:0 14px;margin-left:auto}.slbtn .lbl{display:none}
+  .planWrap{bottom:45%}
+  .homes{left:0;right:0;top:auto;bottom:0;width:auto;height:58%;border-radius:20px 20px 0 0;background:var(--paper);backdrop-filter:none}
+  .homes.collapsed{transform:translateY(calc(100% - 92px))}
+  .collapse{display:none}
+  .handle{display:block;width:44px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0}
+  .homes-head{padding:8px 14px 10px}.homes-head h1{font-size:26px}.quick{margin:0 -14px;padding:0 14px}
+  .key{display:none}.mapctl{top:70px;bottom:auto;right:10px;left:auto}.mapctl button{width:46px;height:46px}
+  .sheet,.peek{left:0;right:0;top:auto;bottom:0;width:auto;max-height:88%;height:88%;border-radius:20px 20px 0 0;transform:translateY(105%)}
+  .sheet.open,.peek.open{transform:none}
+  .peek{height:auto}
+  #view-plot{grid-template-columns:1fr;grid-template-rows:52vh auto;overflow-y:auto;display:none}
+  #view-plot.on{display:block;overflow-y:auto}
+  .pp-stage{height:56vh}
+  .pp-tabs button{padding:0 12px;height:42px}.pp-tabs button .lbl{display:none}
+  .roundbtn{width:46px;height:46px}
+  .pp-side{padding:20px}.pp-side h1{font-size:36px}
+  .demo{left:8px;right:8px;transform:none;flex-wrap:wrap;bottom:8px}
+
+  #view-plan{grid-template-rows:auto 1fr}
+  .topbar{padding:10px 12px}
+  .main{grid-template-columns:1fr;grid-template-rows:40% 60%}
+  .mapArea{grid-row:1}
+  .homes{grid-row:2;border-right:0;border-top:1px solid var(--line);height:auto;position:relative;transform:none!important;border-radius:0}
+  .homes-head{padding:12px 14px}
+  .cards{padding:12px 14px 90px}
+  .card{grid-template-columns:116px 1fr}
+  .sheet{position:fixed;transform:translateY(105%)}
+  .peek{position:fixed}
+  .handle{display:none}
+}
+</style>
+</head>
+<body data-theme="oaks">
+
+<!-- ===================== PLAN VIEW ===================== -->
+<div id="view-plan">
+  <header class="topbar">
+    <div class="brandcard"><div class="logo">__LOGO__</div><img class="dev" src="https://cdn.prod.website-files.com/6a7ded1ff312445bf969f0b7/6a7e34276658bd085d1b03c2_charles-church-header-p-500.png" alt="Charles Church"></div>
+    <nav class="sections">
+      <button class="on press"><svg class="i" viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10"/></svg>Homes</button>
+      <button class="press"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>Gallery</button>
+      <button class="press"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Local area</button>
+      <button class="press"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg>Brochure</button>
+      <button class="press" id="navStreet" data-act="openStreet"><svg class="i" viewBox="0 0 24 24"><path d="M4 21 9 3M20 21 15 3M12 5v2M12 11v2M12 17v2"/></svg>Street tour</button>
+    </nav>
+    <button class="kreset kiosk-only press" data-act="kioskAsk" aria-label="Start fresh for a new visitor"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></svg>New visitor</button>
+    <button class="slbtn press" id="openSL"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9C1 8.6 3 5 6.5 5c2 0 3.5 1.2 5.5 3.3C14 6.2 15.5 5 17.5 5 21 5 23 8.6 21.3 12 19 16.6 12 21 12 21z"/></svg><span class="lbl">My shortlist</span><span class="n" id="slN">0</span></button>
+  </header>
+  <div class="main">
+    <section class="homes" id="homes">
+    <div class="handle" id="handle"></div>
+    <div class="homes-head">
+      <div class="row"><div><div class="eyebrow" id="countLine"></div><h1 class="display" id="homesTitle">Find your home</h1></div></div>
+      <div class="quick" id="quick"></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="footlinks"><a href="#/privacy">Privacy</a><a href="#/cookies">Cookies</a><button class="kiosk-hide" data-act="cookieSettings">Cookie settings</button></div>
+    <section class="sheet" id="sheet"></section>
+  </section>
+    <section class="mapArea" id="mapArea">
+      <div class="planWrap" id="planWrap">
+    <div class="plan" id="plan"><img id="planImg" alt="Site plan of The Oaks" src="https://cdn.prod.website-files.com/6a7ded1ff312445bf969f0b7/6aea1387672af68b149b6bda_the-oaks-sitemap_v3.webp"></div>
+  </div>
+      <div class="key" id="key"></div>
+      <div class="mapctl">
+    <button class="press" id="zin" aria-label="Zoom in"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="press" id="zout" aria-label="Zoom out"><svg class="i" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+    <button class="press" id="zfit" aria-label="Show whole site"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  </div>
+      <button class="streetcta press" id="streetCta" data-act="openStreet"><span class="ic"><svg class="i" viewBox="0 0 24 24"><path d="M4 21 9 3M20 21 15 3M12 5v2M12 11v2M12 17v2"/></svg></span><span><b>Walk the streets</b><small>360° street tour</small></span></button>
+      <section class="peek" id="peek"></section>
+    </section>
+  </div>
+</div>
+
+<!-- ===================== STREET TOUR (own URL: #/street or #/street/209) ===================== -->
+<div id="view-street"></div>
+
+<!-- ===================== PLOT PAGE (own URL: #/plot/209) ===================== -->
+<div id="view-plot"></div>
+
+<!-- ===================== COMPARE (the shortlist side by side) ===================== -->
+<div id="view-compare" class="cmp"></div>
+<div id="fpx" class="fpx"></div>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer"></aside>
+<div class="saver" id="saver" style="background-image:url(https://cdn.prod.website-files.com/6a7ded1ff312445bf969f0b7/6a7ded1ff312445bf969f111_Aster_Christchurch%20Area_DistractedMedia_-035.webp)"><div class="in"><div class="logo">__LOGO__</div><p style="font-size:22px;margin:14px 0 0">Touch anywhere to find your new home</p></div></div>
+<div id="view-legal"></div>
+<div class="mailx" id="mailx"></div>
+<div class="kdlg" id="kdlg" role="dialog"></div>
+<div class="cbanner" id="cbanner" role="dialog" aria-label="Cookie choice"></div>
+<div class="toast" id="toast"></div>
+<div class="demo" id="demo"><b>Demo</b><button data-t="oaks" class="on">The Oaks skin</button><button data-t="alt">Other brand skin</button><button id="dHidden">Hidden plots: off</button><button id="dSaver">Screensaver</button><a href="#" id="dKiosk" style="color:inherit;text-decoration:none;padding:6px 10px;border-radius:6px;background:rgba(255,255,255,.12);font-weight:600">Kiosk: off</a><a href="/files/admin.html" style="color:inherit;text-decoration:none;padding:6px 10px;border-radius:6px;background:rgba(255,255,255,.12);font-weight:600">Admin →</a><button class="hidebtn" id="dHide">hide ✕</button></div>
+
+<script>
+/* =========================================================
+   SITE CONFIG — per development (stored in that site's database)
+   ========================================================= */
+const SITE = {
+  name:"The Oaks",
+  statuses:[
+    {id:"available", label:"Available",    colour:"#6fb900", show:true,  available:true},
+    {id:"reserved",  label:"Reserved",     colour:"#ef7d00", show:true},
+    {id:"exchanged", label:"Sold",         colour:"#b8322f", show:true},
+    {id:"sold",      label:"Sold",         colour:"#b8322f", show:true},
+    {id:"unreleased",label:"Coming soon",  colour:"#8fa7ab", show:true},
+    {id:"hidden",    label:"Not released", colour:"#9aa3ab", show:false},
+  ],
+  priceFallback:"Price on request",
+  plan:{startZoom:1, maxZoom:8, focusZoom:3, minZoom:.9, recentreAfterSec:1.2,   // per-site zoom; recentreAfterSec: how long the plan can sit pulled off-centre before drifting back: minZoom lets people pull back past the edges (0.9 = 90% of fit)
+        bg:"#fefefe"},   // colour around the site plan: match the edge of the plan image so it has no visible border
+  screensaverAfterSec:90,
+  /* sales-office screen. Turn on once per device with ?kiosk=<key> (?kiosk=off to turn off). The real build checks the key on the server. */
+  kiosk:{key:"demo", idleResetMin:10},
+  streetStart:null,
+  streetNative:true,   // TEST: show viewpoints rebuilt from the 3D Vista tour (with live availability) where they have been imported   // optional panorama the main "Street tour" opens at (null = the tour's own start)
+  streetTourUrl:"https://tidyworkdevelopment.co.uk/tidyworkdevelopment.co.uk/upload/virtualtours/tidywork_testing/Persimmon_Homes/StreetVR_Tour/V3/",   // one street tour per site; each plot stores its panorama name
+  cardMeta:p=>[p.beds!=null&&`${p.beds} bed`, p.style, p.sqft&&`${Number(p.sqft).toLocaleString("en-GB")} sq ft`],
+};
+const DATA = __DATA__;
+
+/* ========================= helpers ========================= */
+const $=s=>document.querySelector(s);
+const st=id=>SITE.statuses.find(s=>s.id===id)||{label:id,colour:"#999",show:true};
+const fmt=n=>"£"+Number(n).toLocaleString("en-GB");
+const short=n=>n>=1e6?"£"+(n/1e6).toFixed(2).replace(/0$/,"")+"m":"£"+Math.round(n/1000)+"k";
+const byNo=new Map(DATA.plots.filter(p=>p.no!=null).map(p=>[p.no,p]));
+const heart=on=>ICON.heart.replace("<svg",`<svg class="hi${on?" on":""}" aria-hidden="true"`);
+const priceOf=(p,cls="price")=>p.price?`<span class="${cls}">${fmt(p.price)}</span>`:`<span class="${cls} poa">${SITE.priceFallback}</span>`;
+const ICON={
+  heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-4.4-9.3-9C1 8.6 3 5 6.5 5c2 0 3.5 1.2 5.5 3.3C14 6.2 15.5 5 17.5 5 21 5 23 8.6 21.3 12 19 16.6 12 21 12 21z"/></svg>',
+  x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
+  back:'<svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  next:'<svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
+  photo:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>',
+  street:'<svg class="i" viewBox="0 0 24 24"><path d="M4 21 9 3M20 21 15 3M12 5v2M12 11v2M12 17v2"/></svg>',
+  fp:'<svg class="i" viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 12h7M14 3v7h7M10 12v9"/></svg>',
+  tour:'<svg class="i" viewBox="0 0 24 24"><path d="M12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  pin:'<svg class="i" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  mail:'<svg class="i" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  full:'<svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+  filter:'<svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg>',
+  bed:'<svg class="i" viewBox="0 0 24 24"><path d="M3 18V7M21 18v-5a3 3 0 0 0-3-3H10v6M3 15h18"/><circle cx="6.5" cy="12" r="1.5"/></svg>',
+  bath:'<svg class="i" viewBox="0 0 24 24"><path d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0"/></svg>',
+  area:'<svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><path d="M4 9h5V4M15 20v-5h5"/></svg>',
+  block:'<svg class="i" viewBox="0 0 24 24"><path d="M5 21V4h14v17M9 8h2M13 8h2M9 12h2M13 12h2M9 16h2M13 16h2"/></svg>',
+  check:'<svg class="i" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg>',
+  sun:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  bolt:'<svg class="i" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>',
+  car:'<svg class="i" viewBox="0 0 24 24"><path d="M5 17h14M6 17v2M18 17v2M4 13l2-6h12l2 6v4H4z"/><circle cx="8" cy="14" r="1"/><circle cx="16" cy="14" r="1"/></svg>',
+};
+
+__STORE__
+
+/* ========================= consent + our own analytics =========================
+   Analytics only runs after someone allows it (or on the sales-office screen, which is the developer's own device
+   and stores nothing on a visitor's phone or computer). Consent is versioned and asked again after 12 months. */
+/* kiosk mode is set up once per device with the site's key, so a ?kiosk on someone's own phone does nothing */
+{ const k=new URLSearchParams(location.search).get("kiosk");
+  if(k==="off") localStorage.removeItem("tsl3_kiosk"); else if(k&&k===SITE.kiosk.key) localStorage.setItem("tsl3_kiosk","1"); }
+const KIOSK=localStorage.getItem("tsl3_kiosk")==="1";
+if(KIOSK) document.documentElement.classList.add("kiosk");
+/* one visit = one person at the screen: starts at their first tap, ends when staff press New visitor, after
+   idle time, or when someone new says so. Everything they do is tagged with it; emailing their shortlist links it. */
+const KS={ cur:()=>{ try{ return JSON.parse(sessionStorage.getItem("tsl3_ks")); }catch(_){ return null; } } };
+function ksEnsure(){ let s=KS.cur(); if(!s){ s={id:"ks"+uid(),at:Date.now()}; sessionStorage.setItem("tsl3_ks",JSON.stringify(s));
+  const ev=STORE.events(); ev.push({t:s.at,v:s.id,ks:s.id,e:"kiosk_start",src:"kiosk"}); STORE.saveEvents(ev); } return s; }
+const LEG=()=>STORE.settings();
+const mkText=()=>LEG().marketingText.replace("{dev}",LEG().devName).replace("{site}",SITE.name);
+const CONSENT_V=1;
+const consent=()=>STORE.get("tsl3_consent",null);
+const consentValid=()=>{ const c=consent(); return !!c&&c.v===CONSENT_V&&Date.now()-c.at<365*864e5; };
+const analyticsOn=()=>KIOSK||(LEG().analyticsOnWebsite&&consentValid()&&consent().analytics);
+function visitorId(){ if(KIOSK) return ksEnsure().id;
+  let v=STORE.get("tsl3_vid",null); if(!v||Date.now()-v.at>395*864e5){ v={id:"v"+uid(),at:Date.now()}; STORE.set("tsl3_vid",v); } return v.id; }
+const seenView=new Map();
+function track(e,extra={}){
+  if(!analyticsOn()) return;
+  if(e==="plot_view"){ const k=extra.n, last=seenView.get(k)||0; if(Date.now()-last<30000) return; seenView.set(k,Date.now()); }   // one view per home per 30s
+  const ref=sessionStorage.getItem("tsl3_ref")||undefined;
+  const v=visitorId(), ksx=KIOSK?{ks:ksEnsure().id}:{};   // start the kiosk visit (which writes its own event) before reading the list
+  const ev=STORE.events(); ev.push({t:Date.now(),v,e,src:KIOSK?"kiosk":"web",ref,...ksx,...extra}); STORE.saveEvents(ev);
+  if(e==="plot_view"&&ref){ const all=STORE.subs(), sb=all.find(x=>x.token===ref), r=sb&&sb.returns.at(-1); if(r&&!r.viewed.includes(extra.n)){ r.viewed.push(extra.n); STORE.saveSubs(all); } }
+}
+let visitCounted=false;
+const trackVisit=()=>{ if(!visitCounted&&analyticsOn()){ visitCounted=true; track("visit"); } };
+function showBanner(){
+  if(KIOSK||!LEG().analyticsOnWebsite) return;
+  $("#cbanner").innerHTML=`<div style="flex:1"><b>Can we count your visit?</b><p>We'd like to use our own analytics to see which homes people look at and whether they come back, so we can improve this site. No advertising, and nothing is sold or shared for marketing. <a href="#/cookies">Cookie policy</a></p></div>
+    <div class="acts"><button class="btn press" data-act="consentNo">No thanks</button><button class="btn press" data-act="consentYes">Allow analytics</button></div>`;
+  $("#cbanner").classList.add("on");
+}
+function setConsent(yes){
+  STORE.set("tsl3_consent",{analytics:yes,at:Date.now(),v:CONSENT_V});
+  const ev=STORE.events(); ev.push({t:Date.now(),e:yes?"consent_yes":"consent_no",src:"web"}); STORE.saveEvents(ev);   // an anonymous count, no ID
+  if(!yes){ localStorage.removeItem("tsl3_vid"); sessionStorage.removeItem("tsl3_ref"); }
+  $("#cbanner").classList.remove("on"); toast(yes?"Thanks, analytics allowed":"Analytics turned off");
+  trackVisit(); if($("#view-legal").classList.contains("on")) showLegal("cookies");
+}
+
+/* ========================= "Email me my shortlist" ========================= */
+function sendShortlist(){
+  const el=$("#slEmail"), email=(el?.value||"").trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ toast("Add a valid email address first"); el?.focus(); return; }
+  const items=slItems(); if(!items.length) return;
+  const mk=!!$("#slMk")?.checked;
+  const sub={id:uid(),token:uid(),email,plots:items.map(p=>p.no),marketing:mk,marketingText:mk?mkText():null,at:Date.now(),source:KIOSK?"kiosk":"web",ks:KIOSK?ksEnsure().id:undefined,returns:[]};
+  const all=STORE.subs(); all.push(sub); STORE.saveSubs(all);
+  track("email_sent"); el.value=""; if($("#slMk")) $("#slMk").checked=false;
+  showMail(sub);
+}
+function showMail(sub){
+  const L=LEG(), items=sub.plots.map(n=>byNo.get(n)).filter(Boolean);
+  $("#mailx").innerHTML=`<div class="mcard">
+    <div class="demo-note"><span style="flex:1"><b>Sent to ${sub.email}</b> · demo, nothing was actually sent. This is the email they'd get:</span><button class="x press" data-act="closeMail" aria-label="Close">${ICON.x}</button></div>
+    <div class="em"><div class="eh">${$(".brandcard .logo").innerHTML}</div>
+      <div style="padding:16px"><b style="font-size:16px">Your shortlist at ${SITE.name}</b><div class="soft" style="margin-top:4px">Here ${items.length===1?"is the home":`are the ${items.length} homes`} you saved. Open your shortlist any time to see them again, on any device.</div></div>
+      ${items.map(p=>`<div class="er"><img src="${p.thumb||""}" alt=""><div style="flex:1"><b>Plot ${p.no}${p.type?" · "+p.type:""}</b><div class="soft">${[p.beds!=null&&p.beds+" bed",p.price&&fmt(p.price)].filter(Boolean).join(" · ")}</div></div></div>`).join("")}
+      <div style="padding:16px;border-top:1px solid var(--line)"><a class="btn primary press" style="width:100%;text-decoration:none" href="#/s/${sub.token}">Open my shortlist</a></div>
+      ${KIOSK?`<div style="padding:0 16px 16px"><button class="btn line press" style="width:100%" data-act="kioskNew" data-how="emailed">All done, start fresh for the next person</button></div>`:""}
+      <div class="ef">You're getting this because you asked for your shortlist at ${SITE.name}.${sub.marketing?` You also asked ${L.devName} to send you news, and you can unsubscribe at any time.`:` We won't send you marketing.`} When you open your shortlist we note it so the sales team can follow up. <a href="#/privacy">Privacy notice</a></div></div></div>`;
+  $("#mailx").classList.add("on");
+}
+/* the link in the email: reopen the shortlist and note the return visit */
+function openFromEmail(tok){
+  $("#mailx").classList.remove("on");
+  const all=STORE.subs(), sb=all.find(x=>x.token===tok);
+  if(!sb){ toast("That shortlist link has expired"); location.replace("#/"); return; }
+  sb.plots.forEach(n=>S.sl.add(n)); save(); marks();
+  sb.returns.push({at:Date.now(),viewed:[]}); STORE.saveSubs(all);   // a server log of the link being opened: no cookie needed
+  if(analyticsOn()) sessionStorage.setItem("tsl3_ref",tok);          // tie later views to it only with consent
+  track("return",{ref:tok});
+  location.replace("#/shortlist");
+}
+/* sales-office screen: start fresh for the next visitor */
+function kioskReset(how){
+  if(!KIOSK) return; const s=KS.cur();
+  if(s){ const ev=STORE.events(); ev.push({t:Date.now(),v:s.id,ks:s.id,e:"kiosk_end",how,dur:Date.now()-s.at,src:"kiosk"}); STORE.saveEvents(ev); }
+  sessionStorage.removeItem("tsl3_ks"); sessionStorage.removeItem("tsl3_ref");
+  S.sl.clear(); save(); marks(); visitCounted=false; seenView.clear(); S.active=null;
+  ["#peek","#sheet"].forEach(x=>$(x)?.classList.remove("open")); $("#mailx").classList.remove("on"); $("#kdlg").classList.remove("on");
+  if(location.hash&&location.hash!=="#/") location.hash="#/";
+  if(how==="staff"||how==="emailed") toast("Ready for the next visitor");
+}
+/* staff button: confirm first, so a visitor can't wipe their own shortlist by accident */
+function kioskAsk(){
+  const n=S.sl.size;
+  $("#kdlg").innerHTML=`<div class="box"><h2 class="display">Start fresh for a new visitor?</h2>
+    <div class="soft">This clears ${n?`the ${n} saved home${n>1?"s":""} and `:""}anything the last person was looking at.</div>
+    <div class="row"><button class="btn line press" data-act="kioskCancel">Cancel</button><button class="btn primary press" data-act="kioskNew" data-how="staff">Start fresh</button></div></div>`;
+  $("#kdlg").classList.add("on");
+}
+/* someone taps the screensaver away part-way through a visit: same person, or someone new? */
+function kioskStill(){
+  const s=KS.cur(); if(!KIOSK||!s) return;
+  $("#kdlg").innerHTML=`<div class="box"><h2 class="display">Still looking?</h2>
+    <div class="soft">${S.sl.size?`There ${S.sl.size===1?"is 1 saved home":`are ${S.sl.size} saved homes`} from earlier.`:"Someone was browsing a moment ago."} Carry on, or start fresh if you're new here.</div>
+    <div class="row"><button class="btn line press" data-act="kioskNew" data-how="visitor">I'm new here</button><button class="btn primary press" data-act="kioskCancel">Carry on</button></div></div>`;
+  $("#kdlg").classList.add("on");
+}
+
+/* ========================= privacy notice + cookie policy =========================
+   The app's own notice. The developer's notice is linked, never copied in. */
+function legalVars(){
+  const L=LEG(), dev=L.devName, contact=L.devContact?`<a href="mailto:${L.devContact}">${L.devContact}</a>`:`${dev}'s sales team`;
+  const devLink=L.devPrivacyUrl?`<a href="${L.devPrivacyUrl}" target="_blank" rel="noopener">${dev}'s privacy notice</a>`:`${dev}'s privacy notice (ask the sales team for a copy)`;
+  return {L,dev,contact,devLink,op:L.operatorName,ret:L.retentionMonths};
+}
+function privacyHTML(){
+  const {L,dev,contact,devLink,op,ret}=legalVars();
+  return `<div class="draft"><b>Draft for review.</b> Written to match how this app works today. It needs checking by someone qualified, and the bracketed details filling in, before it goes live.</div>
+  <h1 class="display">Privacy notice</h1><div class="meta">${SITE.name} homes app · Last updated ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</div>
+  <p>This notice explains what personal data the ${SITE.name} homes app collects, why, and what your rights are. It covers this website and the same app on screens in the ${SITE.name} sales office.</p>
+  <h2 class="display">Who is responsible</h2>
+  <p><b>${dev}</b> decides how personal data collected through this app is used, so ${dev} is the <b>controller</b>. The app is built and run for ${dev} by <b>${op}</b> (${L.operatorDetails}), which acts only on ${dev}'s instructions as a <b>processor</b>.</p>
+  <p>This notice only covers the app. If you go on to talk to ${dev} about buying a home, ${devLink} explains how they use your information.</p>
+  <h2 class="display">What we collect and why</h2>
+  <table><thead><tr><th>What</th><th>Why</th><th>Lawful basis</th><th>How long</th></tr></thead><tbody>
+  <tr><td>The homes you save to your shortlist. Kept on your device, not sent to us.</td><td>To remember the homes you've saved.</td><td>Needed for the feature you asked for.</td><td>Until you clear it. On sales-office screens it's cleared when the next visitor starts, or after ${SITE.kiosk.idleResetMin} minutes without use.</td></tr>
+  <tr><td>On the sales-office screen: the homes you look at and save during your visit. This isn't linked to you unless you email yourself your shortlist from the screen.</td><td>To see how the screen is used. If you email your shortlist, the sales team can see what you looked at during your visit, so they can help you.</td><td>Legitimate interests.</td><td>Anonymous visits: 13 months. Linked to your email: ${ret} months.</td></tr>
+  <tr><td>Your email address and the homes on your shortlist, when you use <b>Email me my shortlist</b>.</td><td>To send you the email and a link to open your shortlist again. ${dev}'s sales team can see which homes you saved so they can help you.</td><td>Legitimate interests: doing what you asked and helping you find a home.</td><td>${ret} months, then deleted.</td></tr>
+  <tr><td>When you open the link in that email.</td><td>So the sales team know you're still interested and can follow up helpfully.</td><td>Legitimate interests.</td><td>${ret} months.</td></tr>
+  <tr><td>The homes you look at after opening that link, <b>only if you allow analytics</b>.</td><td>So the sales team can see which homes interest you most.</td><td>Consent.</td><td>${ret} months.</td></tr>
+  <tr><td>Your choice to hear news about ${SITE.name}, if you tick the box, with the wording you agreed to and when.</td><td>To send you news and updates about ${SITE.name}.</td><td>Consent. Withdraw any time using the unsubscribe link or by contacting ${contact}.</td><td>Until you withdraw it.</td></tr>
+  <tr><td>Analytics, <b>only if you allow it</b>: a random ID, the pages and homes you look at, and when.</td><td>To understand how the app is used and improve it.</td><td>Consent.</td><td>13 months.</td></tr>
+  <tr><td>Technical data such as your IP address and browser type, in our hosting providers' logs.</td><td>To run the app securely and fix problems.</td><td>Legitimate interests.</td><td>[Up to 30 days: confirm with hosting set-up]</td></tr>
+  </tbody></table>
+  <p>We don't use advertising cookies, we don't put tracking pixels in our emails, we don't sell your data, and we don't make automated decisions about you.</p>
+  <h2 class="display">Who we share it with</h2>
+  <ul><li><b>${dev}</b>, whose sales team uses enquiries to help you.</li>
+  <li>Companies that run parts of the app for us, under contract and only on our instructions: [Vercel Inc.] (hosting), [Supabase Inc.] (database) and [Resend] (sending emails).</li>
+  <li>The app loads typefaces and viewer code from [Google Fonts, Adobe Fonts and jsDelivr]. Those services receive your IP address so they can deliver the files.</li></ul>
+  <p>Some of these providers are based in the USA. Where your data leaves the UK, we use the UK's approved safeguards, such as the UK International Data Transfer Addendum or the UK–US data bridge.</p>
+  <h2 class="display">Your rights</h2>
+  <p>You can ask to see the personal data held about you, have it corrected or deleted, object to or restrict how it's used, receive a copy in a portable format, and withdraw any consent you've given. To do any of these, contact ${contact}. We'll reply within one month.</p>
+  <p>If you're unhappy with how your data has been handled, you can complain to the Information Commissioner's Office at <a href="https://ico.org.uk/make-a-complaint/" target="_blank" rel="noopener">ico.org.uk</a> or on 0303 123 1113.</p>
+  <h2 class="display">Cookies</h2><p>See our <a href="#/cookies">cookie policy</a>, where you can also change your choice.</p>
+  <h2 class="display">Contact</h2><p>${dev}: ${contact}. App provider: ${op}, ${L.operatorDetails}.</p>
+  <h2 class="display">Changes</h2><p>We'll update this notice if the app changes how it uses personal data, and change the date at the top.</p>`;
+}
+function cookiesHTML(){
+  const {dev,op}=legalVars(), c=consent(), on=consentValid()&&c.analytics;
+  const choice=KIOSK?`<div class="choice"><span style="flex:1">This is a shared screen in the sales office. It doesn't store anything on your own phone or computer. Your visit is cleared when the next person starts, or after ${SITE.kiosk.idleResetMin} minutes without use.</span></div>`
+    :LEG().analyticsOnWebsite?`<div class="choice"><span style="flex:1"><b>Analytics are ${on?"on":consentValid()?"off":"not set yet"}.</b> You can change this at any time.</span><button class="btn ${on?"line":"primary"} press" data-act="consentYes">Allow analytics</button><button class="btn ${on?"primary":"line"} press" data-act="consentNo">Turn analytics off</button></div>`
+    :`<div class="choice">This site doesn't use analytics.</div>`;
+  return `<div class="draft"><b>Draft for review.</b> Matches the storage this app uses today. Check it again whenever a feature or provider changes.</div>
+  <h1 class="display">Cookie policy</h1><div class="meta">${SITE.name} homes app · Last updated ${new Date().toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})}</div>
+  <p>Like most websites, this app stores a few small pieces of information in your browser. Some are needed for it to work. Others are only used if you say yes. We don't use advertising cookies or third-party tracking cookies.</p>
+  ${choice}
+  <h2 class="display">Needed for the app to work</h2><p>These don't need your permission, because the app can't do what you ask without them.</p>
+  <table><thead><tr><th>Name</th><th>What it's for</th><th>Where</th><th>How long</th></tr></thead><tbody>
+  <tr><td><code>tsl3b_sl</code></td><td>The homes on your shortlist</td><td>Your browser (local storage)</td><td>Until you clear it</td></tr>
+  <tr><td><code>tsl3b_fav</code></td><td>Which saved home you compare the others against</td><td>Your browser (local storage)</td><td>Until you clear it</td></tr>
+  <tr><td><code>tsl3_consent</code></td><td>Remembers your analytics choice so we don't ask every time</td><td>Your browser (local storage)</td><td>12 months, then we ask again</td></tr>
+  </tbody></table>
+  <h2 class="display">Analytics, only if you allow them</h2><p>Our own analytics, run by ${op} for ${dev}. Nothing goes to an advertising or analytics company.</p>
+  <table><thead><tr><th>Name</th><th>What it's for</th><th>Where</th><th>How long</th></tr></thead><tbody>
+  <tr><td><code>tsl3_vid</code></td><td>A random ID, so we can tell a returning visitor from a new one</td><td>Your browser (local storage)</td><td>13 months</td></tr>
+  <tr><td><code>tsl3_ref</code></td><td>If you opened your shortlist from our email, links the homes you look at to it, so the sales team can see what interests you</td><td>Your browser (session storage)</td><td>Until you close the tab</td></tr>
+  </tbody></table>
+  <p>If you turn analytics off, we delete these from your browser straight away and stop collecting.</p>
+  <h2 class="display">Other services</h2><p>Typefaces and viewer code load from [Google Fonts, Adobe Fonts and jsDelivr], which receive your IP address but don't set cookies through this app. If the original 3D street tour is shown, it's hosted by ${op} and may store its own display settings.</p>
+  <p>Questions? See our <a href="#/privacy">privacy notice</a>.</p>`;
+}
+function showLegal(kind){
+  const v=$("#view-legal");
+  v.innerHTML=`<div class="pp-top"><button class="roundbtn press" data-act="closeLegal" aria-label="Back">${ICON.back}</button><div class="st-title" style="color:#fff;text-align:center"><b style="font-family:var(--font-display);font-size:22px;font-weight:400">${kind==="privacy"?"Privacy notice":"Cookie policy"}</b></div><span style="width:56px"></span></div>
+    <div class="legal"><div class="in">${kind==="privacy"?privacyHTML():cookiesHTML()}</div></div>`;
+  v.classList.add("on"); v.querySelector(".legal").scrollTop=0;
+}
+
+/* ========================= state ========================= */
+const all=[...byNo.values()];
+const prices=all.map(p=>p.price).filter(Boolean);
+const PMIN=prices.length?Math.floor(Math.min(...prices)/25000)*25000:0, PMAX=prices.length?Math.ceil(Math.max(...prices)/25000)*25000:0;
+const S={beds:new Set(),types:new Set(),tenures:new Set(),avail:false,pmin:PMIN,pmax:PMAX,sort:"plot",
+  sl:new Set(JSON.parse(localStorage.getItem("tsl3b_sl")||"[]")),active:null,showHidden:false,statusOff:new Set()};
+const save=()=>localStorage.setItem("tsl3b_sl",JSON.stringify([...S.sl]));
+const visible=()=>all.filter(p=>S.showHidden||st(p.status).show);
+const priceActive=()=>S.pmin>PMIN||S.pmax<PMAX;
+const match=(p,ignore)=> (ignore==="beds"||!S.beds.size||S.beds.has(p.beds)) && (!S.types.size||S.types.has(p.style)) &&
+  (!S.tenures.size||S.tenures.has(p.tenure)) && (!S.avail||st(p.status).available) && !S.statusOff.has(st(p.status).label) &&
+  (!priceActive()||(p.price&&p.price>=S.pmin&&p.price<=S.pmax));
+const filterCount=()=>S.beds.size+S.types.size+S.tenures.size+(S.avail?1:0)+(priceActive()?1:0)+S.statusOff.size;
+
+/* ========================= homes panel ========================= */
+function renderHomes(){
+  const vis=visible(), rows=vis.filter(p=>match(p));
+  const s=S.sort; rows.sort((a,b)=>s==="lo"?(a.price||9e9)-(b.price||9e9):s==="hi"?(b.price||0)-(a.price||0):s==="beds"?(b.beds||0)-(a.beds||0):a.no-b.no);
+  const availN=vis.filter(p=>st(p.status).available).length;
+  $("#countLine").textContent=`${availN} available of ${vis.length} homes`;
+  $("#homesTitle").textContent=filterCount()?`${rows.length} ${rows.length===1?"home matches":"homes match"}`:"Find your home";
+  const beds=[...new Set(vis.map(p=>p.beds).filter(b=>b!=null))].sort((a,b)=>a-b);
+  $("#quick").innerHTML=`<div class="qrow"><button class="qbtn press ${filterCount()?"on":""}" data-act="filters">${ICON.filter}<span>More filters</span>${filterCount()?`<span class="badge">${filterCount()}</span>`:""}</button>
+      <button class="qtoggle press" data-act="avail"><span class="switch sm ${S.avail?"on":""}"></span>Available now</button></div>
+    <div class="bedseg" style="grid-template-columns:repeat(${beds.length+1},1fr)"><button class="press ${!S.beds.size?"on":""}" data-act="anyBeds">Any<small>beds</small></button>${beds.map(b=>`<button class="press ${S.beds.has(b)?"on":""}" data-bed="${b}">${b}<small>bed</small></button>`).join("")}</div>
+    ${activeChips()}
+    <div class="resline"><span><b>${rows.length}</b> ${rows.length===1?"home":"homes"} · sorted by ${({plot:"plot number",lo:"lowest price",hi:"highest price",beds:"most bedrooms"})[S.sort]}</span><button class="link press" data-act="filters">Change</button></div>`;
+  $("#cards").innerHTML=rows.length?rows.map(card).join(""):`<div style="padding:30px 10px;text-align:center" class="soft"><p class="display" style="font-size:24px;color:var(--ink)">No homes match</p><button class="btn line press" data-act="clear">Clear filters</button></div>`;
+}
+function activeChips(){
+  const c=[];
+  if(S.avail) c.push(["Available now","avail"]);
+  if(priceActive()) c.push([`${short(S.pmin)}–${short(S.pmax)}`,"price"]);
+  S.types.forEach(v=>c.push([v,"type:"+v])); S.tenures.forEach(v=>c.push([v,"ten:"+v])); S.statusOff.forEach(v=>c.push(["Hiding "+v.toLowerCase(),"stat:"+v]));
+  return c.length?`<div class="achips">${c.map(([l,k])=>`<button class="achip press" data-unset="${k}">${l}${ICON.x}</button>`).join("")}<button class="link press" data-act="clear">Clear all</button></div>`:"";
+}
+function card(p){
+  const s=st(p.status);
+  return `<div class="card press ${S.active===p.no?"active":""}" data-open="${p.no}" role="button">
+    <div class="ph">${p.thumb?`<img loading="lazy" src="${p.thumb}" alt="">`:""}<span class="phstat"><span class="dot" style="background:${s.colour}"></span>${s.label}</span>${p.custom?`<span class="cbadge">Custom build</span>`:""}</div>
+    <div class="tx">
+      <div class="toprow"><span class="nm display">Plot ${p.no}</span><button class="heart2 ${S.sl.has(p.no)?"on":""}" data-fav="${p.no}" aria-label="Save to shortlist">${ICON.heart}</button></div>
+      <div class="sty"><b>${p.type||""}</b>${p.type?" · ":""}${p.block?"Apartment":(p.style||"")}</div>
+      <div class="specs">${p.beds!=null?`<span>${ICON.bed}${p.beds}</span>`:""}${p.baths!=null?`<span>${ICON.bath}${p.baths}</span>`:""}${p.sqft?`<span>${ICON.area}${Number(p.sqft).toLocaleString("en-GB")} ft²</span>`:""}</div>
+      <div class="bottom">${priceOf(p)}<span class="has">${p.floorplan?`<span title="Floorplan">${ICON.fp}</span>`:""}${p.tour?`<span title="3D tour">${ICON.tour}</span>`:""}${streetUrl(p)?`<span title="Street tour">${ICON.street}</span>`:""}</span></div>
+    </div></div>`;
+}
+
+/* ========================= filter sheet ========================= */
+function openFilters(){
+  const vis=visible();
+  const count=f=>vis.filter(p=>f(p)&&match(p)).length;
+  const beds=[...new Set(vis.map(p=>p.beds).filter(b=>b!=null))].sort((a,b)=>a-b);
+  const types=[...new Set(vis.map(p=>p.style).filter(Boolean))];
+  const tens=[...new Set(vis.map(p=>p.tenure).filter(Boolean))];
+  const total=vis.filter(p=>match(p)).length;
+  const sheet=$("#sheet"), keep=sheet.classList.contains("open")?(sheet.querySelector(".sheet-body")||{}).scrollTop||0:0;
+  sheet.innerHTML=`
+    <div class="sheet-head"><h2 class="display" style="margin:0;font-size:30px">Filters</h2><button class="x press" data-act="closeSheet">${ICON.x}</button></div>
+    <div class="sheet-body">
+      <div class="fgroup"><div class="switchrow"><div><h3 class="display" style="margin:0">Available now</h3><div class="soft">Hide reserved and sold homes</div></div><button class="switch press ${S.avail?"on":""}" data-act="avail" aria-label="Available now"></button></div></div>
+      <div class="fgroup"><h3 class="display">Bedrooms</h3><div class="seg">${beds.map(b=>{const n=vis.filter(p=>p.beds===b&&match(p,"beds")).length;return `<button class="press ${S.beds.has(b)?"on":""}" data-bed="${b}" ${n?"":"disabled"}>${b}<small>${n} homes</small></button>`}).join("")}</div></div>
+      ${PMAX?`<div class="fgroup"><h3 class="display">Price</h3>
+        <div class="rangevals"><span id="pminV">${fmt(S.pmin)}</span><span id="pmaxV">${fmt(S.pmax)}</span></div>
+        <div class="range"><div class="track"></div><div class="fill" id="pfill"></div>
+          <input type="range" id="pmin" min="${PMIN}" max="${PMAX}" step="5000" value="${S.pmin}" aria-label="Minimum price">
+          <input type="range" id="pmax" min="${PMIN}" max="${PMAX}" step="5000" value="${S.pmax}" aria-label="Maximum price"></div>
+        <div class="soft" style="font-size:13px">Homes without a published price are hidden when a price range is set.</div></div>`:""}
+      <div class="fgroup"><h3 class="display">Home type</h3><div class="tiles">${types.map(t=>`<button class="tile press ${S.types.has(t)?"on":""}" data-type="${t}"><b>${t}</b><small>${vis.filter(p=>p.style===t).length} homes</small></button>`).join("")}</div></div>
+      <div class="fgroup"><h3 class="display">How to buy</h3><div class="tiles">${tens.map(t=>`<button class="tile press ${S.tenures.has(t)?"on":""}" data-ten="${t}"><b>${t}</b><small>${vis.filter(p=>p.tenure===t).length} homes</small></button>`).join("")}</div></div>
+      <div class="fgroup" style="border:0"><h3 class="display">Sort by</h3><div class="sortseg">${[["plot","Plot number"],["lo","Price: low to high"],["hi","Price: high to low"],["beds","Most bedrooms"]].map(([k,l])=>`<button class="press ${S.sort===k?"on":""}" data-sort="${k}">${l}${S.sort===k?ICON.check:""}</button>`).join("")}</div></div>
+    </div>
+    <div class="sheet-foot"><button class="btn quiet press" data-act="clear">Clear all</button><button class="btn primary wide press" data-act="closeSheet">Show ${total} ${total===1?"home":"homes"}</button></div>`;
+  sheet.classList.add("open");
+  if(keep) sheet.querySelector(".sheet-body").scrollTop=keep;
+  const a=$("#pmin"),b=$("#pmax");
+  if(a){ const paint=()=>{ const lo=+a.value,hi=+b.value,r=PMAX-PMIN||1; $("#pfill").style.left=((lo-PMIN)/r*100)+"%"; $("#pfill").style.width=((hi-lo)/r*100)+"%"; $("#pminV").textContent=fmt(lo); $("#pmaxV").textContent=fmt(hi); };
+    const on=e=>{ if(+a.value>+b.value-25000){ e.target===a?a.value=+b.value-25000:b.value=+a.value+25000; } paint(); };
+    const commit=()=>{ S.pmin=+a.value; S.pmax=+b.value; refresh(true); };
+    a.oninput=b.oninput=on; a.onchange=b.onchange=commit; paint(); }
+}
+const closeSheet=()=>$("#sheet").classList.remove("open");
+
+/* ========================= peek panel ========================= */
+function openPeek(no){
+  const p=byNo.get(no); if(!p) return; track("plot_view",{n:no}); S.active=no; const s=st(p.status);
+  $("#peek").innerHTML=`
+    <div class="media"><div class="swipe" id="swipe">${[p.thumb,p.floorplan].filter(Boolean).map((u,i)=>`<div class="slide ${i?"fp":""}"><img src="${u}" alt=""></div>`).join("")}</div>
+      ${p.thumb&&p.floorplan?`<div class="dots" id="sdots"><span class="on"></span><span></span></div><span class="swipehint">Swipe for floorplan</span>`:""}
+      <button class="close press" data-act="closePeek">${ICON.x}</button>
+      <button class="heart ${S.sl.has(no)?"on":""}" data-fav="${no}" style="top:10px;left:10px;width:48px;height:48px">${ICON.heart}</button></div>
+    <div class="pbody">
+      <div style="display:flex;gap:8px;align-items:center"><span class="statpill"><span class="dot" style="background:${s.colour}"></span>${s.label}</span>${p.block?`<span class="eyebrow">${p.block}</span>`:""}</div>
+      <div><h2 class="display">Plot ${p.no}</h2><div class="soft" style="margin-top:4px">${p.type?`<b style="color:var(--ink);font-weight:600">${p.type}</b> · `:""}${[p.style,p.tenure].filter(Boolean).join(" · ")}</div></div>
+      ${priceOf(p,"price")}
+      <div class="facts"><div class="fact"><small>Beds</small><b>${p.beds??"–"}</b></div><div class="fact"><small>Baths</small><b>${p.baths??"–"}</b></div><div class="fact"><small>Sq ft</small><b>${p.sqft?Number(p.sqft).toLocaleString("en-GB"):"–"}</b></div></div>
+      <div class="quicklinks">
+        ${p.floorplan?`<button class="ql press" data-go="${no}/plan">${ICON.fp}Floorplan</button>`:""}
+        ${p.tour?`<button class="ql press" data-go="${no}/tour">${ICON.tour}3D tour</button>`:""}
+        ${streetUrl(p)?`<button class="ql press" data-go="${no}/street">${ICON.street}Street tour</button>`:""}
+      </div>
+    </div>
+    <div class="pfoot"><button class="btn line press" data-fav="${no}" aria-label="${S.sl.has(no)?"Remove from shortlist":"Save to shortlist"}" style="width:56px;padding:0">${heart(S.sl.has(no))}</button><button class="btn primary press" data-go="${no}">View full details ${ICON.next}</button></div>`;
+  $("#peek").classList.add("open"); focusPlot(p); marks();
+  const sw=$("#swipe"); if(sw&&$("#sdots")) sw.onscroll=()=>{ const i=Math.round(sw.scrollLeft/sw.clientWidth); $("#sdots").querySelectorAll("span").forEach((d,j)=>d.classList.toggle("on",i===j)); const h=$(".swipehint"); if(h&&i) h.remove(); };
+}
+const closePeek=()=>{ $("#peek").classList.remove("open"); S.active=null; marks(); };
+
+/* ========================= plot page ========================= */
+function showStreetTour(no){
+  nsvDestroy();
+  const p=no&&byNo.get(no), from=p&&p.street?p:null, v=$("#view-street");
+  const src=SITE.streetTourUrl+(from?"?media="+encodeURIComponent(from.street):(SITE.streetStart?"?media="+encodeURIComponent(SITE.streetStart):""));
+  if(v.classList.contains("on")&&v.dataset.src===src) return;   // coming back from a plot: keep the tour where they left it
+  v.dataset.src=src;
+  v.innerHTML=`<div class="pp-top">
+      <button class="roundbtn press" data-act="backToPlan" aria-label="Back to site plan">${ICON.back}</button>
+      <div class="st-title"><b>Street tour</b><small>${from?"Starting outside Plot "+from.no:SITE.name}</small></div>
+      <button class="roundbtn press" data-act="fullscreen" aria-label="Full screen">${ICON.full}</button>
+    </div>
+    <div class="pp-media"><div class="pp-tour"><iframe src="${src}" allow="fullscreen; accelerometer; gyroscope; magnetometer; xr-spatial-tracking" allowfullscreen></iframe></div><div class="hint fade">Look around, then tap a house to see its details</div></div>`;
+  v.classList.add("on");
+}
+/* ========================= native street view (TEST) =========================
+   Panoramas, walking links and plot hotspots come from the published 3D Vista tour (see import_tour.py).
+   Pins are drawn from the live plot data, so status and price are always current. */
+const STREET=DATA.street||null;
+const nativeStreet=no=>SITE.streetNative&&!S.streetIframe&&!!panoFor(no);
+const panoFor=no=>{ if(!STREET) return null; const lb=byNo.get(no)?.street; return STREET.panos.find(pn=>pn.label===lb&&pn.plots.some(h=>h.no===no))||STREET.panos.find(pn=>pn.plots.some(h=>h.no===no))||STREET.panos.find(pn=>pn.label===lb); };
+let MZload=null, NSV=null;
+const loadMZ=()=>MZload||(MZload=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdn.jsdelivr.net/npm/marzipano@0.10.2/dist/marzipano.js"; s.onload=()=>res(window.Marzipano); s.onerror=rej; document.head.appendChild(s); }));
+const RAD=d=>d*Math.PI/180, PITCH=-1;   // 3D Vista: positive pitch looks up. Marzipano: positive pitch looks down.
+/* taps on things inside the panorama: keep the press away from the viewer's own drag (otherwise a tiny finger
+   movement turns the view and the arrow slides out from under the finger), and act on release with some tolerance */
+function nsvTap(el,fn){
+  let sx=0, sy=0, down=false;
+  const stop=e=>e.stopPropagation();
+  ["pointerdown","pointermove","pointerup","mousedown","touchstart","touchmove","touchend"].forEach(ev=>el.addEventListener(ev,stop));
+  el.addEventListener("pointerdown",e=>{ down=true; sx=e.clientX; sy=e.clientY; el.classList.add("down"); try{ el.setPointerCapture(e.pointerId); }catch(_){} });
+  el.addEventListener("pointerup",e=>{ el.classList.remove("down"); if(down&&Math.hypot(e.clientX-sx,e.clientY-sy)<24) fn(); down=false; });
+  el.addEventListener("pointercancel",()=>{ down=false; el.classList.remove("down"); });
+  el.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); fn(); } });
+}
+function nsvDestroy(){ if(NSV){ try{ NSV.viewer.destroy(); }catch(_){} NSV=null; } }
+function showStreet(no){
+  track("street_view",no?{n:no}:{});
+  const native=SITE.streetNative&&STREET&&!S.streetIframe&&(no?panoFor(no):true);
+  if(!native) return showStreetTour(no);
+  const v=$("#view-street"), key="native:"+(no||"");
+  if(v.classList.contains("on")&&v.dataset.src===key&&NSV) return;   // coming back from a plot: keep the view where they left it
+  nsvDestroy(); v.dataset.src=key;
+  v.innerHTML=`<div class="pp-top">
+      <button class="roundbtn press" data-act="backToPlan" aria-label="Back">${ICON.back}</button>
+      <div class="st-title"><b>Street view</b><small id="stSub">${SITE.name}</small></div>
+      <button class="roundbtn press" data-act="fullscreen" aria-label="Full screen">${ICON.full}</button>
+    </div>
+    <div class="pp-media pp-stage"><div class="nsv" id="nsv"></div>
+      <div class="hint fade">Drag to look around · tap a home for details · tap an arrow to walk</div>
+      <section class="scard" id="scard"></section>
+      <div class="stest">Test · rebuilt from the 3D Vista tour <button data-act="streetIframe">Open original tour</button></div></div>`;
+  v.classList.add("on");
+  loadMZ().then(M=>nsvBuild(M,no)).catch(()=>{ S.streetIframe=true; showStreetTour(no); });
+}
+function nsvPin(no,lift=0){
+  const p=byNo.get(no); if(!p) return null; const s=st(p.status);
+  const e=document.createElement("div");
+  e.innerHTML=`<div class="spin ${s.show?"":"dim"}" data-no="${no}" style="--c:${s.colour}"><div class="tag"><span class="dot" style="background:${s.colour}"></span><b>Plot ${no}</b><span>${s.available&&p.price?short(p.price):s.label}</span></div><div class="stem" style="height:${24+lift}px"></div><div class="foot"></div></div>`;
+  return e;
+}
+function nsvBuild(M,no){
+  const el=$("#nsv"); if(!el) return;
+  NSV={M,viewer:new M.Viewer(el,{controls:{mouseViewMode:"drag"}}),scenes:{},cur:null};
+  const start=(no&&panoFor(no))||STREET.panos.find(pn=>pn.id===STREET.start);
+  nsvGo(start.id,{lookAt:no,instant:true});
+}
+/* viewpoints are set up only when needed (the one you're at, then its neighbours in the background) */
+function nsvScene(id){
+  if(NSV.scenes[id]) return NSV.scenes[id];
+  const M=NSV.M, pn=STREET.panos.find(x=>x.id===id);
+  /* 3D Vista levels, smallest first, keeping each file's level number. Marzipano needs every level to be a
+     whole multiple of the one below, so a level that breaks the chain (1024 between 512 and 1536) is skipped. */
+  const asc=pn.levels.map((l,z)=>({...l,z})).reverse().filter((l,i,a)=>{ const prev=a.slice(0,i).filter(x=>x.keep).at(-1); l.keep=!prev||l.size%prev.size===0; return l.keep; });
+  const geometry=new M.CubeGeometry(asc.map((l,i)=>({tileSize:l.tile,size:l.size,fallbackOnly:i===0})));
+  const source=new M.ImageUrlSource(tl=>({url:`st_${pn.id}_${tl.face}_${asc[tl.z].z}_${tl.y}_${tl.x}.jpg`}));
+  const view=new M.RectilinearView({yaw:RAD(pn.yaw),pitch:PITCH*RAD(pn.pitch),fov:RAD(95)},M.RectilinearView.limit.traditional(asc.at(-1).size*1.5,RAD(110)));
+  const scene=NSV.viewer.createScene({source,geometry,view,pinFirstLevel:true});
+  /* homes close together in the view: step their labels up on taller stems (0, 40, 80px) so they never overlap */
+  let prev=null, step=0;
+  [...pn.plots].filter(h=>byNo.has(h.no)).sort((a,b)=>a.yaw-b.yaw).forEach(h=>{ step=prev&&Math.abs(h.yaw-prev.yaw)<9?(step+1)%3:0; prev=h;
+    const e=nsvPin(h.no,step*40); if(!e) return; nsvTap(e.firstElementChild,()=>nsvOpenCard(h.no)); scene.hotspotContainer().createHotspot(e,{yaw:RAD(h.yaw),pitch:PITCH*RAD(h.pitch)}); });
+  pn.links.forEach(l=>{ const e=document.createElement("div");
+    e.innerHTML=`<button class="snav" data-to="${l.to}" aria-label="Walk this way"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg></button>`;
+    nsvTap(e.firstElementChild,()=>nsvGo(l.to,{yaw:RAD(l.yaw)}));
+    scene.hotspotContainer().createHotspot(e,{yaw:RAD(l.yaw),pitch:PITCH*RAD(l.pitch)}); });
+  return NSV.scenes[id]=scene;
+}
+function nsvGo(id,{lookAt=null,yaw=null,instant=false}={}){
+  if(!NSV) return; const pn=STREET.panos.find(x=>x.id===id), sc=nsvScene(id), vw=sc.view();
+  const h=lookAt&&pn.plots.find(x=>x.no===lookAt);
+  if(h) vw.setParameters({yaw:RAD(h.yaw),pitch:PITCH*RAD(h.pitch)+RAD(6),fov:RAD(75)});
+  else if(yaw!=null) vw.setParameters({yaw,pitch:0,fov:RAD(95)});
+  sc.switchTo({transitionDuration:instant?0:650});
+  setTimeout(()=>{ if(NSV&&NSV.cur===id) pn.links.forEach(l=>nsvScene(l.to)); },800);   // warm up the next steps
+  NSV.cur=id; nsvCloseCard();
+  const nos=pn.plots.map(x=>x.no).sort((a,b)=>a-b), sub=$("#stSub");
+  if(sub) sub.textContent=nos.length?`Outside Plot${nos.length>1?"s":""} ${nos.length>1?nos.slice(0,-1).join(", ")+" & "+nos.at(-1):nos[0]}`:SITE.name;
+  if(lookAt) setTimeout(()=>nsvOpenCard(lookAt),instant?400:700);
+}
+function nsvOpenCard(no){
+  const p=byNo.get(no), s=st(p.status), c=$("#scard"); if(!c) return;
+  c.innerHTML=`${p.thumb?`<img src="${p.thumb}" alt="">`:""}<div class="b">
+    <div style="display:flex;align-items:center;justify-content:space-between"><span class="pstat"><span class="dot" style="background:${s.colour}"></span>${s.label}</span><button class="x press" data-act="closeSCard" aria-label="Close">${ICON.x}</button></div>
+    <div><h2 class="display" style="margin:0;font-size:32px">Plot ${p.no}</h2><div class="soft" style="margin-top:4px">${p.type?`<b style="color:var(--ink);font-weight:600">${p.type}</b> · `:""}${[p.beds!=null&&p.beds+" bed",p.style,p.sqft&&sqft(p.sqft)].filter(Boolean).join(" · ")}</div></div>
+    ${s.show?`${s.available?`<div style="font-size:22px;font-weight:700">${priceOf(p)}</div>`:`<div class="soft">This home has been ${s.label.toLowerCase()}. Similar homes may still be available.</div>`}
+      <div style="display:grid;grid-template-columns:56px 1fr;gap:8px"><button class="btn line press" data-fav="${no}" aria-label="${S.sl.has(no)?"Remove from shortlist":"Save to shortlist"}" style="padding:0">${heart(S.sl.has(no))}</button><button class="btn primary press" data-go="${no}">View full details ${ICON.next}</button></div>`
+      :`<div class="soft">This home hasn't been released yet. Ask the sales team to hear when it is.</div>`}</div>`;
+  c.classList.add("open");
+  document.querySelectorAll(".spin").forEach(x=>x.classList.toggle("on",+x.dataset.no===no));
+}
+function nsvCloseCard(){ $("#scard")?.classList.remove("open"); document.querySelectorAll(".spin.on").forEach(x=>x.classList.remove("on")); }
+const streetUrl=p=>SITE.streetTourUrl&&p.street?SITE.streetTourUrl+"?media="+encodeURIComponent(p.street):null;
+/* 3D Vista hotspots post {type:"relopen", pathname:"/plot/210"} (same message the current Webflow tours send): open that plot */
+addEventListener("message",({data})=>{ if(data&&data.type==="relopen"){ const m=String(data.pathname||"").match(/plot\/(\d+)/); if(m) location.hash="#/plot/"+m[1]; } });
+function showPlot(no,tab="photo"){
+  const p=byNo.get(no); if(!p){ location.hash="#/"; return; } track("plot_view",{n:no});
+  const s=st(p.status), list=visible().filter(q=>match(q)).sort((a,b)=>a.no-b.no), i=list.findIndex(q=>q.no===no);
+  const prev=list[i-1], next=list[i+1], url=location.origin+location.pathname+"#/plot/"+no;
+  const feats=[p.sun&&[ICON.sun,"Sun-facing garden"],p.pv&&[ICON.bolt,"Solar PV panels"],p.garage&&[ICON.car,`${p.garage} garage`],p.parking&&[ICON.car,`${p.parking} parking spaces`],p.custom&&[ICON.check,"Custom build option"]].filter(Boolean);
+  const v=$("#view-plot");
+  v.innerHTML=`
+    <section class="pp-stage">
+      <div class="pp-top">
+        <button class="roundbtn press" data-act="backToPlan" aria-label="Back to site plan">${ICON.back}</button>
+        <div class="pp-tabs">
+          <button class="press" data-tab="photo">${ICON.photo}<span class="lbl">Photo</span></button>
+          ${p.floorplan?`<button class="press" data-tab="plan">${ICON.fp}<span class="lbl">Floorplan</span></button>`:""}
+          ${p.tour?`<button class="press" data-tab="tour">${ICON.tour}<span class="lbl">3D tour</span></button>`:""}
+          ${streetUrl(p)?`<button class="press" data-tab="street">${ICON.street}<span class="lbl">Street tour</span></button>`:""}
+        </div>
+        <button class="roundbtn press" data-act="fullscreen" aria-label="Full screen">${ICON.full}</button>
+      </div>
+      <div class="pp-media" id="ppMedia"></div>
+    </section>
+    <aside class="pp-side">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="statpill"><span class="dot" style="background:${s.colour}"></span>${s.label}</span>
+        <div class="pp-nav">${prev?`<button class="x press" data-go="${prev.no}" aria-label="Previous plot">${ICON.back}</button>`:""}${next?`<button class="x press" data-go="${next.no}" aria-label="Next plot">${ICON.next}</button>`:""}</div>
+      </div>
+      <div>${p.block?`<div class="eyebrow">${p.block}</div>`:""}<h1 class="display">Plot ${p.no}</h1><div class="soft" style="font-size:16px;margin-top:6px">${p.type?`<b style="color:var(--ink);font-weight:600">The ${p.type}</b> · `:""}${[p.beds!=null&&p.beds+" bedroom", p.style, p.tenure].filter(Boolean).join(" · ")}</div></div>
+      ${priceOf(p,"pp-price")}
+      <div class="facts"><div class="fact"><small>Bedrooms</small><b>${p.beds??"–"}</b></div><div class="fact"><small>Bathrooms</small><b>${p.baths??"–"}</b></div><div class="fact"><small>Floor area</small><b>${p.sqft?Number(p.sqft).toLocaleString("en-GB")+" sq ft":"–"}</b></div></div>
+      ${feats.length?`<div>${feats.map(([ic,t])=>`<div class="feature">${ic}${t}</div>`).join("")}</div>`:""}
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="btn ${S.sl.has(no)?"accent":"line"} press" data-fav="${no}">${heart(S.sl.has(no))}<span>${S.sl.has(no)?"On your shortlist":"Add to shortlist"}</span></button>
+        <button class="btn primary press" data-act="emailOne" data-no="${no}">${ICON.mail}Email me this home</button>
+        <button class="btn quiet press" data-act="showOnPlan" data-no="${no}">${ICON.pin}See it on the site plan</button>
+      </div>
+      <div class="qrbox"><img alt="QR code" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=0&data=${encodeURIComponent(url)}"><div><b class="display" style="font-size:20px">Take it home</b><div class="soft" style="margin-top:4px">Scan with your phone camera to open this home on your phone.</div></div></div>
+    </aside>`;
+  v.classList.add("on");
+  const setTab=t=>{
+    if(t==="street"&&nativeStreet(no)){ S.streetFrom=no; location.hash="#/street/"+no; return; }   // the rebuilt street view, not the old tour
+    v.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+    const m=$("#ppMedia");
+    if(t==="plan"){ m.innerHTML=`<div class="pp-fp" id="fpWrap"><div class="inner" id="fpInner"><img id="fpImg" src="${p.floorplan}" alt="Floorplan"></div></div><div class="hint">Pinch or scroll to zoom · drag to move</div>`;
+      const img=$("#fpImg"); const go=()=>makePanZoom($("#fpWrap"),$("#fpInner"),img,{fit:"contain",max:5}); img.complete?go():img.onload=go; }
+    else if(t==="tour"){ m.innerHTML=`<div class="pp-tour"><iframe src="${p.tour}" allow="fullscreen; accelerometer; gyroscope; xr-spatial-tracking" allowfullscreen></iframe></div>`; }
+    else if(t==="street"){ m.innerHTML=`<div class="pp-tour"><iframe src="${streetUrl(p)}" allow="fullscreen; accelerometer; gyroscope; magnetometer; xr-spatial-tracking" allowfullscreen></iframe></div><div class="hint fade">Street view from Plot ${p.no}</div>`; }
+    else { m.innerHTML=`<div class="pp-photo">${p.thumb?`<img src="${p.thumb}" alt="">`:""}</div>`; }
+    history.replaceState(null,"",`#/plot/${no}${t==="photo"?"":"/"+t}`);
+  };
+  v.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+  setTab(tab==="plan"&&p.floorplan?"plan":tab==="tour"&&p.tour?"tour":tab==="street"&&streetUrl(p)?"street":"photo");
+}
+
+/* ========================= shortlist + compare ========================= */
+const openShortlist=()=>{ if(location.hash!=="#/shortlist") location.hash="#/shortlist"; else showShortlist(); };
+const openCompare=openShortlist;
+const closeDrawer=()=>{ $("#drawer").classList.remove("open"); $("#scrim").classList.remove("open"); };
+S.fav=+localStorage.getItem("tsl3b_fav")||null; S.diffOnly=false;
+const slItems=()=>{ const it=[...S.sl].map(n=>byNo.get(n)).filter(Boolean); if(!it.some(p=>p.no===S.fav)) S.fav=it[0]?.no??null;
+  const f=it.find(p=>p.no===S.fav); return f?[f,...it.filter(p=>p!==f)]:it; };
+const sqft=n=>Number(n).toLocaleString("en-GB")+" sq ft";
+const ppsf=p=>p.price&&p.sqft?Math.round(p.price/p.sqft):null;
+const plural=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+/* numeric rows: how to read, which way is better, how to describe a difference against the favourite */
+const NUMROWS=[
+  {k:"Price", get:p=>p.price, show:fmt, none:()=>SITE.priceFallback, better:"low", best:"Lowest price",
+    diff:d=>d===0?"Same price":`${fmt(Math.abs(d))} ${d>0?"more":"less"}`},
+  {k:"Bedrooms", get:p=>p.beds, show:v=>v, better:"high", best:"Most bedrooms",
+    diff:d=>d===0?"Same":`${plural(Math.abs(d),"bedroom")} ${d>0?"more":"fewer"}`},
+  {k:"Floor area", get:p=>p.sqft?+p.sqft:null, show:sqft, better:"high", best:"Most space",
+    diff:d=>d===0?"Same size":`${Math.abs(d).toLocaleString("en-GB")} sq ft ${d>0?"bigger":"smaller"}`},
+  {k:"Price per sq ft", get:ppsf, show:v=>"£"+v, better:"low", best:"Best value", need:2,
+    diff:d=>d===0?"Same":`£${Math.abs(d)} ${d>0?"more":"less"} per sq ft`},
+];
+const TXTROWS=[["How to buy",p=>p.tenure],["Home style",p=>p.style],["Availability",p=>st(p.status).label],["Building",p=>p.block]];
+const FEATS=[["Garage",p=>p.garage],["Parking",p=>p.parking&&plural(+p.parking,"space")],["Solar panels",p=>p.pv],["Sun-facing garden",p=>p.sun],["Custom build option",p=>p.custom]];
+
+function glance(items){
+  const out=[], priced=items.filter(p=>p.price), sized=items.filter(p=>p.sqft);
+  items.filter(p=>!st(p.status).available).forEach(p=>out.push(["warn",`<b>Plot ${p.no}</b> is now ${st(p.status).label.toLowerCase()}. Ask the sales team about similar homes.`]));
+  if(items.length<2){ out.push(["",`Save another home and it appears here next to <b>Plot ${items[0].no}</b>, so you can see the differences at a glance.`]); return out; }
+  if(priced.length>1){ const lo=[...priced].sort((a,b)=>a.price-b.price), d=lo.at(-1).price-lo[0].price;
+    out.push(["",d?`<b>Plot ${lo[0].no}</b> is the lowest price, ${fmt(d)} less than Plot ${lo.at(-1).no}.`:`All your priced homes cost the same.`]); }
+  if(sized.length>1){ const s=[...sized].sort((a,b)=>b.sqft-a.sqft), d=s[0].sqft-s.at(-1).sqft;
+    if(d) out.push(["",`<b>Plot ${s[0].no}</b> has the most space, ${d.toLocaleString("en-GB")} sq ft more than Plot ${s.at(-1).no}.`]); }
+  const v=items.filter(ppsf).sort((a,b)=>ppsf(a)-ppsf(b));
+  if(v.length>1&&ppsf(v[0])!==ppsf(v.at(-1))) out.push(["",`<b>Plot ${v[0].no}</b> gives you the most space for your money, at £${ppsf(v[0])} per sq ft.`]);
+  const np=items.filter(p=>!p.price); if(np.length) out.push(["",`${np.map(p=>"Plot "+p.no).join(", ")} ${np.length>1?"have":"has"} no published price yet. The sales team can tell you more.`]);
+  return out;
+}
+
+function showShortlist(){
+  const v=$("#view-compare"), items=slItems(), n=items.length, fav=items[0];
+  const top=`<div class="cmp-top"><button class="roundbtn press" data-act="closeCompare" aria-label="Back to homes">${ICON.back}</button>
+    <div><h1 class="display">Your shortlist</h1><div class="sub">${SITE.name} · ${n?plural(n,"home"):"nothing saved yet"}</div></div><span class="sp"></span>
+    ${n>1?`<button class="tog press ${S.diffOnly?"on":""}" data-act="diffOnly"><i></i>Only show differences</button>`:""}</div>`;
+  if(!n){ v.innerHTML=top+`<div class="cmp-empty"><div style="width:72px;height:72px;color:var(--accent)">${ICON.heart.replace("<svg",'<svg style="width:72px;height:72px;fill:none;stroke:currentColor;stroke-width:1.5"')}</div>
+      <h2 class="display" style="font-size:34px;margin:0">Nothing saved yet</h2><p class="soft" style="max-width:420px;margin:0">Tap the heart on any home to save it. Save two or more and you can see them side by side, with the differences picked out for you.</p>
+      <button class="btn primary press" data-act="closeCompare" style="margin-top:10px">Browse homes</button></div>`; v.classList.add("on"); return; }
+
+  const add=n<6, cols=n+(add?1:0);
+  const cls=p=>p===fav&&n>1?"cell fav":"cell";
+  const blank=add?`<div class="cell"></div>`:"";
+  const same=vals=>vals.every(x=>String(x)===String(vals[0]));
+  let rows="";
+  /* the numbers */
+  rows+=`<div class="lab sec"><span>The numbers</span></div>`;
+  NUMROWS.forEach(r=>{
+    const vals=items.map(r.get), have=vals.filter(x=>x!=null);
+    if(!have.length||(r.need&&have.length<r.need)) return;
+    if(S.diffOnly&&same(vals)) return;
+    const mx=Math.max(...have), mn=Math.min(...have), bestV=have.length>1&&mx!==mn?(r.better==="low"?mn:mx):null;
+    const fv=vals[0];
+    rows+=`<div class="lab"><span class="eyebrow">${r.k}</span></div>`+items.map((p,i)=>{ const x=vals[i];
+      if(x==null) return `<div class="${cls(p)}"><div class="val none">${r.none?r.none():"Not listed"}</div></div>`;
+      const d=i&&fv!=null?x-fv:null, good=d==null||d===0?"":((d<0)===(r.better==="low")?"up":"down");
+      return `<div class="${cls(p)}"><div class="val">${r.show(x)}${x===bestV?`<span class="best">${r.best}</span>`:""}</div>
+        <div class="bar"><i style="width:${Math.max(6,x/mx*100)}%"></i></div>
+        ${d!=null&&n>1?`<div class="delta ${good}">${r.diff(d)} ${d===0?"as":"than"} Plot ${fav.no}</div>`:""}</div>`; }).join("")+blank;
+  });
+  TXTROWS.forEach(([k,f])=>{ const vals=items.map(p=>f(p)||null); if(!vals.some(Boolean)) return; if(S.diffOnly&&same(vals)) return;
+    rows+=`<div class="lab"><span class="eyebrow">${k}</span></div>`+items.map((p,i)=>`<div class="${cls(p)}"><div class="val txt">${vals[i]||'<span class="no">–</span>'}</div></div>`).join("")+blank; });
+  /* extras */
+  const feats=FEATS.filter(([,f])=>items.some(f)).filter(([,f])=>!(S.diffOnly&&same(items.map(p=>!!f(p)))));
+  if(feats.length){ rows+=`<div class="lab sec"><span>Extras</span></div>`;
+    feats.forEach(([k,f])=>{ rows+=`<div class="lab"><span class="eyebrow">${k}</span></div>`+items.map(p=>{ const x=f(p); return `<div class="${cls(p)}"><div class="val txt ${x?"yes":"no"}">${x?(x===true?ICON.check+" Yes":ICON.check+" "+x):"No"}</div></div>`; }).join("")+blank; }); }
+  /* layout */
+  if(items.some(p=>p.floorplan)){
+    rows+=`<div class="lab sec"><span>Layout ${items.filter(p=>p.floorplan).length>1?`<button class="linkbtn press" data-act="fpCompare">${ICON.full} Compare floorplans</button>`:""}</span></div>`+
+      items.map(p=>`<div class="${cls(p)}">${p.floorplan?`<button class="fpcell press" data-act="fpCompare" data-no="${p.no}"><img src="${p.floorplan}" alt="Floorplan of Plot ${p.no}" loading="lazy"></button>`:`<div class="val none">No floorplan yet</div>`}</div>`).join("")+blank;
+  }
+  /* explore */
+  rows+=`<div class="lab sec"><span>See it properly</span></div>`+items.map(p=>`<div class="${cls(p)}"><div class="exp">
+      <button class="btn primary press" data-go="${p.no}">${ICON.next} Full details</button>
+      ${p.tour?`<button class="btn line press" data-go="${p.no}/tour">${ICON.tour} 3D tour</button>`:""}
+      ${streetUrl(p)?`<button class="btn line press" data-go="${p.no}/street">${ICON.street} Street view</button>`:""}
+    </div></div>`).join("")+blank;
+
+  const head=items.map(p=>{ const s=st(p.status), isF=p===fav&&n>1;
+    return `<div class="hc" data-col="${p.no}"><div class="hcard ${isF?"fav":""}">
+      <button class="ph press" data-go="${p.no}">${p.thumb?`<img src="${p.thumb}" alt="">`:""}${s.available?"":`<span class="warnchip">${s.label}</span>`}</button>
+      <div class="hb"><span class="nm display">Plot ${p.no}</span><span class="soft">${[p.type,p.beds!=null&&p.beds+" bed",p.style].filter(Boolean).join(" · ")}</span></div>
+      <div class="acts">${n>1?`<button class="favbtn press ${isF?"on":""}" data-act="setFav" data-no="${p.no}">${isF?"★ Comparing against this":"☆ Compare against this"}</button>`:"<span style='flex:1'></span>"}
+        <button class="rmbtn press" data-fav="${p.no}" aria-label="Remove Plot ${p.no} from shortlist">${ICON.x}</button></div></div></div>`; }).join("")
+    +(add?`<div class="hc"><button class="addcard press" data-act="closeCompare"><span class="plus">+</span>Add another home<span class="soft" style="font-weight:400;font-size:13px">Tap the heart on any home</span></button></div>`:"");
+
+  const g=glance(items);
+  v.innerHTML=top+`<div class="cmp-body">
+    <aside class="cmp-side">
+      <div><h3 class="display">Where they are</h3><div class="mini" id="mini"><div class="in" id="miniIn"><img src="${$("#planImg").src}" alt="">${items.filter(p=>p.x!=null).map(p=>`<button class="mk ${p===fav&&n>1?"fav":""}" data-act="toCol" data-no="${p.no}" style="left:${p.x}%;top:${p.y}%">${p.no}</button>`).join("")}</div></div></div>
+      <div><h3 class="display">At a glance</h3><ul class="glance">${g.map(([c,h])=>`<li class="${c}">${c?ICON.bolt:ICON.check}<span>${h}</span></li>`).join("")}</ul></div>
+      ${n>1?`<div class="soft" style="font-size:13px;line-height:1.5">Differences are shown against <b style="color:var(--ink)">Plot ${fav.no}</b>. Tap <b style="color:var(--ink)">☆ Compare against this</b> on another home to switch.</div>`:""}
+      <div class="sendbox"><b class="display" style="font-size:20px">Take this list with you</b>
+        <span class="soft" style="font-size:13px">We'll email you ${n===1?"this home":`all ${n} homes`}, with links that open this shortlist on any device.</span>
+        <input type="email" id="slEmail" placeholder="Your email address" inputmode="email" autocomplete="email">
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.45"><input type="checkbox" id="slMk" style="width:20px;height:20px;flex:none;accent-color:var(--brand);margin:0"> ${mkText()}</label>
+        <button class="btn primary press" data-act="send">${ICON.mail} Email me my shortlist</button>
+        <div class="fine">We'll use your email to send this shortlist and a link to open it again, and ${LEG().devName}'s sales team will see which homes you saved${KIOSK?" and looked at here today":""}. When you open that link we note it, so they can follow up. <a href="#/privacy">Privacy notice</a></div></div>
+      <div class="footlinks" style="border:0;padding:0"><a href="#/privacy">Privacy</a><a href="#/cookies">Cookies</a><button class="kiosk-hide" data-act="cookieSettings">Cookie settings</button></div>
+    </aside>
+    <div class="board" id="board"><div class="bgrid" style="--n:${cols}">${head}${rows}</div></div></div>`;
+  v.classList.add("on");
+  requestAnimationFrame(fitMini);
+}
+/* crop the site plan so every saved home is in view */
+function fitMini(){
+  const box=$("#mini"), inn=$("#miniIn"), im=$("#planImg"); if(!box||!inn) return;
+  const pts=slItems().filter(p=>p.x!=null); if(!im.naturalWidth){ im.addEventListener("load",fitMini,{once:true}); return; }
+  const asp=im.naturalHeight/im.naturalWidth, cw=box.clientWidth, ch=box.clientHeight;
+  let x0=Math.min(...pts.map(p=>p.x))/100, x1=Math.max(...pts.map(p=>p.x))/100, y0=Math.min(...pts.map(p=>p.y))/100, y1=Math.max(...pts.map(p=>p.y))/100;
+  if(!pts.length){x0=0;x1=1;y0=0;y1=1;}
+  const bw=Math.max(x1-x0+.12,.22), bh=Math.max(y1-y0+.14,.22), cx=(x0+x1)/2, cy=(y0+y1)/2;
+  const W=Math.min(cw/bw, ch/(bh*asp)), H=W*asp;
+  let L=cw/2-cx*W, T=ch/2-cy*H; L=Math.min(0,Math.max(cw-W,L)); T=Math.min(0,Math.max(ch-H,T));
+  Object.assign(inn.style,{width:W+"px",height:H+"px",left:L+"px",top:T+"px"});
+}
+/* ---------- floorplan compare: two side by side, each side picked from the shortlist, zoom linked ----------
+   Plans are drawn to one scale (each sits in the same square canvas), so equal-sized panes
+   showing the same zoom show the same real-world area. Zoom is stored as fractions of the pane. */
+const FP={mode:"two",a:null,b:null,linked:true,Z:{s:1,x:0,y:0},Zs:{}};
+const fpItems=()=>slItems().filter(p=>p.floorplan);
+function fpCompare(start){
+  const it=fpItems(); if(!it.length) return; start=start?+start:null;
+  FP.a=it[0].no; FP.b=(it.find(p=>p.no!==FP.a&&(start?p.no===start:true))||it[1]||it[0]).no;
+  if(start===FP.a) FP.b=(it[1]||it[0]).no;
+  FP.mode=it.length>1?"two":"all"; FP.Z={s:1,x:0,y:0}; FP.Zs={};
+  fpRender(); $("#fpx").classList.add("on");
+}
+function fpPane(p,key,chips){
+  const meta=[p.type,p.beds!=null&&p.beds+" bed",p.sqft&&sqft(p.sqft)].filter(Boolean).join(" · ");
+  return `<div class="fpane"><div class="fh"><div class="who"><b class="display">Plot ${p.no}</b><span class="soft">${meta}</span></div>${chips}</div>
+    <div class="fz" data-k="${key}"><img src="${p.floorplan}" alt="Floorplan of Plot ${p.no}" draggable="false">
+      <div class="fzc"><button class="press" data-act="fz" data-k="${key}" data-z="in" aria-label="Zoom in">+</button><button class="press" data-act="fz" data-k="${key}" data-z="out" aria-label="Zoom out">−</button><button class="press" data-act="fz" data-k="${key}" data-z="fit" aria-label="Fit">${ICON.full}</button></div>
+    </div></div>`;
+}
+function fpRender(){
+  const it=fpItems(), x=$("#fpx"), by=n=>it.find(p=>p.no===n);
+  const chips=side=>`<div class="chips">${it.map(p=>{ const mine=FP[side]===p.no, other=FP[side==="a"?"b":"a"]===p.no;
+      return `<button class="press ${mine?"on":""}" data-act="fpPick" data-side="${side}" data-no="${p.no}" ${other?"disabled":""} aria-label="Show Plot ${p.no}">${p.no}</button>`; }).join("")}</div>`;
+  const body=FP.mode==="two"
+    ? `<div class="two">${fpPane(by(FP.a),"a",it.length>2?chips("a"):"")}${fpPane(by(FP.b),"b",it.length>2?chips("b"):"")}</div>`
+    : `<div class="allrow">${it.map(p=>fpPane(p,"p"+p.no, it.length>1?`<button class="sbs press" data-act="fpSide" data-no="${p.no}">Compare side by side</button>`:"")).join("")}</div>`;
+  x.innerHTML=`<div class="top"><button class="roundbtn press" data-act="fpClose" aria-label="Close">${ICON.x}</button><h2 class="display">Compare floorplans</h2>
+    ${it.length>1?`<div class="fseg"><button class="press ${FP.mode==="two"?"on":""}" data-act="fpMode" data-m="two">Side by side</button><button class="press ${FP.mode==="all"?"on":""}" data-act="fpMode" data-m="all">All ${it.length} plans</button></div>`:""}
+    <span class="note">${ICON.area} All plans drawn to the same scale</span><span style="flex:1"></span>
+    ${it.length>1?`<button class="tog press ${FP.linked?"on":""}" data-act="fpLink"><i></i>Zoom together</button>`:""}</div>${body}`;
+  x.querySelectorAll(".fz").forEach(fzBind);
+  if(FP.mode==="two"&&!fpHinted){ fpHinted=1; const f=x.querySelector(".fz"); f.insertAdjacentHTML("beforeend",`<div class="fhint">Pinch, scroll or double-tap to zoom · both sides move together</div>`); setTimeout(()=>x.querySelector(".fhint")?.remove(),5000); }
+  requestAnimationFrame(fzPaint);
+}
+let fpHinted=0;
+const fzState=k=>FP.linked?FP.Z:(FP.Zs[k]||(FP.Zs[k]={s:1,x:0,y:0}));
+function fzClamp(Z){ Z.s=Math.min(6,Math.max(1,Z.s)); Z.x=Math.min(0,Math.max(1-Z.s,Z.x)); Z.y=Math.min(0,Math.max(1-Z.s,Z.y)); }
+function fzPaint(){ document.querySelectorAll("#fpx .fz").forEach(f=>{ const Z=fzState(f.dataset.k); fzClamp(Z);
+  f.querySelector("img").style.transform=`translate(${Z.x*f.clientWidth}px,${Z.y*f.clientHeight}px) scale(${Z.s})`; }); }
+function fzZoom(k,factor,fx=.5,fy=.5){ const Z=fzState(k), ns=Math.min(6,Math.max(1,Z.s*factor)); Z.x=fx-(fx-Z.x)*ns/Z.s; Z.y=fy-(fy-Z.y)*ns/Z.s; Z.s=ns; fzPaint(); }
+function fzBind(f){
+  const k=f.dataset.k, pts=new Map(); let last=null, dist=0, moved=0, lastTap=0;
+  const rel=e=>{ const r=f.getBoundingClientRect(); return [(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]; };
+  f.onwheel=e=>{ e.preventDefault(); const [fx,fy]=rel(e); fzZoom(k,e.deltaY<0?1.15:1/1.15,fx,fy); };
+  f.onpointerdown=e=>{ if(e.target.closest("button")) return; pts.set(e.pointerId,e); f.setPointerCapture(e.pointerId); last={x:e.clientX,y:e.clientY}; moved=0; };
+  f.onpointermove=e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,e);
+    if(pts.size===2){ const [p1,p2]=[...pts.values()], d=Math.hypot(p1.clientX-p2.clientX,p1.clientY-p2.clientY);
+      if(dist){ const [fx,fy]=rel({clientX:(p1.clientX+p2.clientX)/2,clientY:(p1.clientY+p2.clientY)/2}); fzZoom(k,d/dist,fx,fy); } dist=d; moved=99; return; }
+    const Z=fzState(k); Z.x+=(e.clientX-last.x)/f.clientWidth; Z.y+=(e.clientY-last.y)/f.clientHeight;
+    moved+=Math.abs(e.clientX-last.x)+Math.abs(e.clientY-last.y); last={x:e.clientX,y:e.clientY}; fzPaint(); };
+  f.onpointerup=f.onpointercancel=e=>{ if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId); if(pts.size<2) dist=0;
+    if(moved<8){ const now=Date.now(); if(now-lastTap<320){ const Z=fzState(k); if(Z.s>1.05){ Z.s=1;Z.x=0;Z.y=0; fzPaint(); } else { const [fx,fy]=rel(e); fzZoom(k,2.5,fx,fy); } lastTap=0; } else lastTap=now; } };
+}
+addEventListener("resize",()=>{ if($("#fpx").classList.contains("on")) fzPaint(); });
+addEventListener("keydown",e=>{ if(e.key==="Escape"&&$("#fpx").classList.contains("on")) $("#fpx").classList.remove("on"); });
+addEventListener("resize",()=>{ if($("#view-compare").classList.contains("on")) fitMini(); });
+
+/* ========================= plan: pins + pan/zoom ========================= */
+let PZ;
+function pins(){
+  const vis=visible(), ok=new Set(vis.filter(p=>match(p)).map(p=>p.no)), plan=$("#plan");
+  plan.querySelectorAll(".pin").forEach(n=>n.remove());
+  (DATA.blocks||[]).forEach(bk=>{ const units=vis.filter(p=>p.block===bk.name); if(!units.length||bk.x==null) return;
+    const av=units.filter(p=>st(p.status).available).length, any=units.some(p=>ok.has(p.no)); const b=document.createElement("button");
+    b.className=`pin blockpin ${any?"":"off"}`; b.style.left=bk.x+"%"; b.style.top=bk.y+"%"; b.dataset.block=bk.name;
+    b.innerHTML=`${ICON.block}<span>${av?av+" avail.":units.length+" apts"}</span>`; b.style.background=av?st("available").colour:"var(--brand)"; plan.appendChild(b); });
+  vis.forEach(p=>{ if(p.x==null) return; const b=document.createElement("button");
+    b.className=`pin ${ok.has(p.no)?"":"off"} ${p.custom?"star":""}`; b.style.left=p.x+"%"; b.style.top=p.y+"%"; b.style.background=st(p.status).colour; b.textContent=p.no; b.dataset.pin=p.no; plan.appendChild(b); });
+  const seen=new Set(vis.map(p=>p.status)), labels=new Map(); SITE.statuses.filter(s=>seen.has(s.id)).forEach(s=>labels.set(s.label,s.colour));
+  $("#key").innerHTML=[...labels].map(([l,c])=>`<button class="press ${S.statusOff.has(l)?"offk":""}" data-key="${l}"><span class="dot" style="background:${c}"></span>${l}</button>`).join("");
+  marks(); PZ&&PZ.apply();
+}
+/* pan + zoom with easing and a little inertia.
+   Z is what is on screen; T is where it is heading. Buttons, wheel and double-tap ease Z towards T.
+   Dragging moves Z directly, then glides a short way on release. Pinch follows the fingers exactly. */
+function makePanZoom(wrap,inner,img,{fit="cover",max=6,min=1,recentre=1200,onTap}={}){
+  const pts=new Map();
+  const Z={s:1,x:0,y:0,base:1}, T={s:1,x:0,y:0};
+  const W=()=>wrap.clientWidth,H=()=>wrap.clientHeight,IW=()=>img.naturalWidth,IH=()=>img.naturalHeight;
+  img.style.width=IW()+"px";
+  /* strict: the plan fills the view (or sits centred when smaller). loose: while someone is lining up a spot,
+     the plan can be pulled until its edge reaches the middle of the view, at any zoom. */
+  const clampTo=(o,loose)=>{ o.s=Math.min(Z.base*max,Math.max(Z.base*min,o.s)); const iw=IW()*o.s,ih=IH()*o.s,w=W(),h=H();
+    if(loose){ o.x=Math.min(w/2,Math.max(w/2-iw,o.x)); o.y=Math.min(h/2,Math.max(h/2-ih,o.y)); return; }
+    o.x=iw<w?(w-iw)/2:Math.min(0,Math.max(w-iw,o.x)); o.y=ih<h?(h-ih)/2:Math.min(0,Math.max(h-ih,o.y)); };
+  /* after a moment with nothing happening, drift gently back inside the strict bounds */
+  let settleT=0;
+  const settleSoon=()=>{ clearTimeout(settleT); settleT=setTimeout(()=>{ if(pts.size||mode) return settleSoon();
+    const s={s:Z.s,x:Z.x,y:Z.y}; clampTo(s,false); if(Math.abs(s.x-Z.x)>.5||Math.abs(s.y-Z.y)>.5) animTo(s.s,s.x,s.y,.045); }, recentre); };
+  /* light snap: only when fully zoomed out, only on release, never while a finger is down.
+     If the plan lands (or is flicked to land) close to its centred spot, ease it home. */
+  const SNAP=44;
+  /* magnet while dragging, only when fully zoomed out: the finger/mouse moves a "raw" position;
+     inside STICK px of home the plan sits exactly centred, and from there to PULL px it eases back to the pointer. */
+  const STICK=22, PULL=110; let raw=null;
+  const magnet=()=>{ if(Z.s>Z.base*1.02){ Z.x=raw.x; Z.y=raw.y; return; } const h={s:Z.s,x:Z.x,y:Z.y}; clampTo(h,false);
+    const dx=raw.x-h.x, dy=raw.y-h.y, d=Math.hypot(dx,dy);
+    if(d>=PULL){ Z.x=raw.x; Z.y=raw.y; return; }
+    const k=d<=STICK?0:Math.pow((d-STICK)/(PULL-STICK),1.8);   // 0 = stuck to centre, 1 = following the pointer
+    Z.x=h.x+dx*k; Z.y=h.y+dy*k; };
+  const snapHome=(px=Z.x,py=Z.y)=>{ if(Z.s>Z.base*1.02) return false; const s={s:Z.s,x:Z.x,y:Z.y}; clampTo(s,false);
+    /* nearest point to home along the path from here to where a flick would land, so a flick that sails past still catches */
+    const dx=px-Z.x, dy=py-Z.y, L=dx*dx+dy*dy, u=L?Math.max(0,Math.min(1,((s.x-Z.x)*dx+(s.y-Z.y)*dy)/L)):0;
+    const d=Math.hypot(s.x-(Z.x+dx*u),s.y-(Z.y+dy*u)), cur=Math.hypot(s.x-Z.x,s.y-Z.y); if(d>=SNAP||cur<.5) return false;
+    clearTimeout(settleT); animTo(s.s,s.x,s.y,.18); return true; };
+  const paint=()=>{ inner.style.transform=`translate3d(${Z.x}px,${Z.y}px,0) scale(${Z.s})`; inner.style.setProperty("--inv",Math.min(1/Z.s*1.1,3)); };
+  const apply=()=>{ clampTo(Z,true); paint(); };
+  const sync=()=>{ T.s=Z.s; T.x=Z.x; T.y=Z.y; };
+  let raf=0, mode=null, k=.2, anchor=null, vx=0, vy=0;
+  const stop=()=>{ cancelAnimationFrame(raf); raf=0; mode=null; anchor=null; };
+  const tick=()=>{
+    if(mode==="ease"){
+      Z.s+=(T.s-Z.s)*k;
+      if(anchor){ Z.x=anchor.cx-anchor.wx*Z.s; Z.y=anchor.cy-anchor.wy*Z.s; } else { Z.x+=(T.x-Z.x)*k; Z.y+=(T.y-Z.y)*k; }
+      if(Math.abs(T.s-Z.s)<Z.s*.0008&&Math.abs(T.x-Z.x)<.4&&Math.abs(T.y-Z.y)<.4){ Z.s=T.s; Z.x=T.x; Z.y=T.y; paint(); raf=0; mode=null; anchor=null; settleSoon(); return; }
+    } else if(mode==="glide"){
+      vx*=.9; vy*=.9; const px=Z.x+vx, py=Z.y+vy; Z.x=px; Z.y=py; clampTo(Z,true);
+      if(Z.x!==px) vx=0; if(Z.y!==py) vy=0; sync();
+      if(Math.hypot(vx,vy)<.15){ paint(); raf=0; mode=null; if(!snapHome()) settleSoon(); return; }
+    }
+    paint(); raf=requestAnimationFrame(tick);
+  };
+  const run=m=>{ mode=m; if(!raf) raf=requestAnimationFrame(tick); };
+  /* ease to a state (used by fit and by focusing a plot) */
+  const animTo=(s,x,y,speed=.16)=>{ anchor=null; T.s=s; T.x=x; T.y=y; clampTo(T); k=speed; run("ease"); };
+  /* zoom by f, keeping the point (cx,cy) under the finger/cursor still. Builds on the target, so quick repeats stack smoothly. */
+  const zoomAt=(f,cx,cy,{instant=false,speed=.2}={})=>{
+    if(mode!=="ease") sync();
+    const wx=(cx-T.x)/T.s, wy=(cy-T.y)/T.s, ns=Math.min(Z.base*max,Math.max(Z.base*min,T.s*f));
+    T.s=ns; T.x=cx-wx*ns; T.y=cy-wy*ns; const ux=T.x, uy=T.y; clampTo(T,true);
+    if(instant){ stop(); Z.s=T.s; Z.x=T.x; Z.y=T.y; paint(); return; }
+    /* hold the anchor only while the target is not pushed against an edge, otherwise ease plainly */
+    anchor=(Math.abs(ux-T.x)<.5&&Math.abs(uy-T.y)<.5)?{cx,cy,wx,wy}:null; k=speed; run("ease");
+  };
+  const fitAll=(animate=false)=>{ Z.base=(fit==="cover"?Math.max:Math.min)(W()/IW(),H()/IH())*SITE.plan.startZoom;
+    const s=Z.base, x=(W()-IW()*s)/2, y=(H()-IH()*s)/2;
+    if(animate) animTo(s,x,y); else { stop(); Z.s=s; Z.x=x; Z.y=y; sync(); paint(); } };
+
+  let last,dist=0,moved=0,trail=[];
+  wrap.onwheel=e=>{ e.preventDefault(); const r=wrap.getBoundingClientRect();
+    const f=Math.min(1.6,Math.max(1/1.6,Math.exp(-e.deltaY*(e.ctrlKey?.012:.0018))));   // ctrl = trackpad pinch
+    zoomAt(f,e.clientX-r.left,e.clientY-r.top,{speed:.25}); };
+  wrap.onpointerdown=e=>{ stop(); sync(); pts.set(e.pointerId,e); try{ wrap.setPointerCapture(e.pointerId); }catch(_){} last={x:e.clientX,y:e.clientY}; moved=0; raw={x:Z.x,y:Z.y}; trail=[{x:e.clientX,y:e.clientY,t:performance.now()}]; };
+  wrap.onpointermove=e=>{ if(!pts.has(e.pointerId)) return; pts.set(e.pointerId,e);
+    if(pts.size===2){ const [a,b]=[...pts.values()],d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),r=wrap.getBoundingClientRect();
+      const mx=(a.clientX+b.clientX)/2-r.left, my=(a.clientY+b.clientY)/2-r.top;
+      if(dist){ zoomAt(d/dist,mx,my,{instant:true}); if(last.mx!=null){ Z.x+=mx-last.mx; Z.y+=my-last.my; apply(); sync(); } }
+      dist=d; last.mx=mx; last.my=my; moved=99; trail=[]; return; }
+    raw.x+=e.clientX-last.x; raw.y+=e.clientY-last.y; magnet(); moved+=Math.abs(e.clientX-last.x)+Math.abs(e.clientY-last.y);
+    last={x:e.clientX,y:e.clientY}; apply(); sync();
+    const now=performance.now(); trail.push({x:e.clientX,y:e.clientY,t:now}); while(trail.length>2&&now-trail[0].t>90) trail.shift(); };
+  wrap.onpointerup=wrap.onpointercancel=e=>{ if(!pts.has(e.pointerId)) return; pts.delete(e.pointerId);
+    if(pts.size===1){ const p=[...pts.values()][0]; last={x:p.clientX,y:p.clientY}; raw={x:Z.x,y:Z.y}; dist=0; trail=[]; return; }   // one finger left after a pinch: carry on dragging
+    if(pts.size) return; dist=0;
+    if(moved<8){ if(onTap) onTap(e); return; }
+    /* a gentle glide: velocity from the last ~90ms, capped so a flick never throws the map far */
+    const a=trail[0], b=trail.at(-1);
+    if(a&&b&&b.t>a.t&&performance.now()-b.t<60){ const fr=16.7/(b.t-a.t); vx=(b.x-a.x)*fr; vy=(b.y-a.y)*fr; const sp=Math.hypot(vx,vy), cap=28; if(sp>cap){ vx*=cap/sp; vy*=cap/sp; } if(snapHome(Z.x+vx*9,Z.y+vy*9)) return; if(sp>1.5){ run("glide"); return; } } if(!snapHome()) settleSoon(); };
+  let lastTap=0; wrap.addEventListener("pointerup",e=>{ const t=performance.now(); if(t-lastTap<300&&moved<8){ const r=wrap.getBoundingClientRect(); zoomAt(1.8,e.clientX-r.left,e.clientY-r.top,{speed:.18});} lastTap=t; });
+  fitAll();
+  return {Z,apply,fitAll,zoomAt,animTo,stop,W,H,IW,IH};
+}
+function focusPlot(p){
+  if(!PZ||p.x==null) return; const {Z}=PZ, wide=innerWidth>860;
+  const left=0, right=wide&&$("#peek").classList.contains("open")?436:0;
+  const s=Math.max(Z.s,Z.base*SITE.plan.focusZoom);
+  const cx=wide?left+(PZ.W()-left-right)/2:PZ.W()/2, cy=wide?PZ.H()/2:PZ.H()*0.35;
+  PZ.animTo(s, cx-PZ.IW()*s*p.x/100, cy-PZ.IH()*s*p.y/100, .14);
+}
+function syncList(no){ const c=document.querySelector(`.card[data-open="${no}"]`); if(c){ c.scrollIntoView({behavior:"smooth",block:"center"}); c.classList.remove("flash"); void c.offsetWidth; c.classList.add("flash"); } }
+function openBlock(name){
+  const bk=DATA.blocks.find(b=>b.name===name), units=visible().filter(p=>p.block===name).sort((a,b)=>a.no-b.no); S.active=null;
+  const av=units.filter(p=>st(p.status).available).length;
+  $("#peek").innerHTML=`<div class="pbody" style="padding-top:20px">
+    <div style="display:flex;align-items:center;justify-content:space-between"><span class="eyebrow">Apartment building</span><button class="x press" data-act="closePeek">${ICON.x}</button></div>
+    <h2 class="display">${name}</h2><div class="soft">${units.length} apartments · ${av} available</div>
+    <div class="unitlist">${units.map(p=>{const s=st(p.status);return `<button class="unit press" data-go="${p.no}"><span><b>Plot ${p.no}</b> <span class="soft">· ${p.beds??"–"} bed${p.sqft?" · "+p.sqft+" ft²":""}</span></span><span class="pstat"><span class="dot" style="background:${s.colour}"></span>${s.label}</span></button>`}).join("")}</div>
+  </div>`;
+  $("#peek").classList.add("open"); if(bk) focusPlot(bk); marks();
+}
+function marks(){
+  $("#slN").textContent=S.sl.size;
+  document.querySelectorAll(".card").forEach(c=>{ const n=+c.dataset.open; c.classList.toggle("active",S.active===n); });
+  document.querySelectorAll("[data-fav]").forEach(h=>{ const on=S.sl.has(+h.dataset.fav); if(h.classList.contains("heart")||h.classList.contains("heart2")) h.classList.toggle("on",on); });
+  document.querySelectorAll(".pin").forEach(d=>d.classList.toggle("sel",S.active===+d.dataset.pin));
+}
+
+/* ========================= events ========================= */
+function refresh(keepSheet){ renderHomes(); pins(); if(keepSheet&&$("#sheet").classList.contains("open")) openFilters(); }
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-fav],[data-go],[data-open],[data-bed],[data-type],[data-ten],[data-sort],[data-key],[data-unset],[data-act]"); if(!t) return;
+  const d=t.dataset;
+  if(d.fav){ e.stopPropagation(); const n=+d.fav; S.sl.has(n)?(S.sl.delete(n),toast("Removed from your shortlist")):(S.sl.add(n),toast("Saved to your shortlist"),track("save",{n})); save(); marks();
+    if($("#drawer").classList.contains("open")) openShortlist(); if($("#view-compare").classList.contains("on")){ const b=$("#board"), sl=b?.scrollLeft||0, sc=b?.scrollTop||0; showShortlist(); const b2=$("#board"); if(b2){ b2.scrollLeft=sl; b2.scrollTop=sc; } } if($("#view-plot").classList.contains("on")) showPlot(n, (location.hash.split("/")[3]||"photo")); if($("#peek").classList.contains("open")&&S.active===n) openPeek(n); if($("#scard")?.classList.contains("open")) nsvOpenCard(n); return; }
+  if(d.go){ const [n,tab]=d.go.split("/"); closeDrawer(); S.fromSL=$("#view-compare").classList.contains("on"); $("#fpx").classList.remove("on"); location.hash=`#/plot/${n}${tab?"/"+tab:""}`; return; }
+  if(d.open){ openPeek(+d.open); return; }
+  if(d.bed){ const b=+d.bed; S.beds.has(b)?S.beds.delete(b):S.beds.add(b); refresh(true); return; }
+  if(d.type){ S.types.has(d.type)?S.types.delete(d.type):S.types.add(d.type); refresh(true); return; }
+  if(d.ten){ S.tenures.has(d.ten)?S.tenures.delete(d.ten):S.tenures.add(d.ten); refresh(true); return; }
+  if(d.sort){ S.sort=d.sort; refresh(true); return; }
+  if(d.key){ S.statusOff.has(d.key)?S.statusOff.delete(d.key):S.statusOff.add(d.key); refresh(true); return; }
+  if(d.unset){ const [k,v]=d.unset.split(":"); if(k==="avail") S.avail=false; else if(k==="price"){S.pmin=PMIN;S.pmax=PMAX;} else if(k==="type") S.types.delete(v); else if(k==="ten") S.tenures.delete(v); else if(k==="stat") S.statusOff.delete(v); refresh(true); return; }
+  ({
+    filters:openFilters, closeSheet, closePeek, closeDrawer,
+    avail:()=>{ S.avail=!S.avail; refresh(true); },
+    anyBeds:()=>{ S.beds.clear(); refresh(true); },
+    clear:()=>{ S.beds.clear();S.types.clear();S.tenures.clear();S.statusOff.clear();S.avail=false;S.pmin=PMIN;S.pmax=PMAX; refresh(true); },
+    compare:openShortlist,
+    closeCompare:()=>{ location.hash="#/"; },
+    setFav:()=>{ S.fav=+d.no; localStorage.setItem("tsl3b_fav",S.fav); showShortlist(); $("#board").scrollTo({left:0,behavior:"smooth"}); },
+    diffOnly:()=>{ S.diffOnly=!S.diffOnly; const sc=$("#board")?.scrollTop||0; showShortlist(); $("#board").scrollTop=sc; },
+    toCol:()=>{ const c=document.querySelector(`.hc[data-col="${d.no}"]`); c?.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"}); const h=c?.querySelector(".hcard"); if(h){ h.animate([{transform:"scale(1)"},{transform:"scale(1.03)"},{transform:"scale(1)"}],{duration:450}); } },
+    fpCompare:()=>fpCompare(d.no),
+    fpClose:()=>$("#fpx").classList.remove("on"),
+    closeSCard:nsvCloseCard,
+    streetIframe:()=>{ S.streetIframe=true; const m=location.hash.match(/street\/(\d+)/); showStreetTour(m?+m[1]:null); },
+    fpMode:()=>{ FP.mode=d.m; FP.Z={s:1,x:0,y:0}; fpRender(); },
+    fpLink:()=>{ FP.linked=!FP.linked; if(!FP.linked){ FP.Zs={a:{...FP.Z},b:{...FP.Z}}; } fpRender(); },
+    fpPick:()=>{ FP[d.side]=+d.no; fpRender(); },
+    fpSide:()=>{ const n=+d.no; if(n===FP.a) FP.b=fpItems().find(p=>p.no!==n).no; else FP.b=n; FP.mode="two"; FP.Z={s:1,x:0,y:0}; fpRender(); },
+    fz:()=>{ if(d.z==="fit"){ const Z=fzState(d.k); Z.s=1;Z.x=0;Z.y=0; fzPaint(); } else fzZoom(d.k,d.z==="in"?1.5:1/1.5); },
+    send:sendShortlist,
+    closeMail:()=>$("#mailx").classList.remove("on"),
+    kioskAsk, kioskCancel:()=>$("#kdlg").classList.remove("on"), kioskNew:()=>kioskReset(d.how||"staff"),
+    consentYes:()=>setConsent(true), consentNo:()=>setConsent(false),
+    cookieSettings:()=>{ location.hash="#/cookies"; },
+    closeLegal:()=>{ history.length>1?history.back():(location.hash="#/"); },
+    emailOne:()=>{ S.sl.add(+d.no); save(); marks(); openShortlist(); },
+    backToPlan:()=>{ if(S.streetFrom&&$("#view-street").classList.contains("on")&&!$("#view-plot").classList.contains("on")){ const n=S.streetFrom; S.streetFrom=null; location.hash="#/plot/"+n; return; } if(S.fromSL&&!$("#view-street").classList.contains("on")){ S.fromSL=false; location.hash="#/shortlist"; return; } if($("#view-plot").classList.contains("on")&&$("#view-street").classList.contains("on")) history.back(); else location.hash="#/"; },
+    openStreet:()=>{ location.hash="#/street"+(S.active&&byNo.get(S.active)?.street?"/"+S.active:""); },
+    showOnPlan:()=>{ location.hash="#/"; setTimeout(()=>openPeek(+d.no),60); },
+    fullscreen:()=>{ const el=$(".pp-stage"); document.fullscreenElement?document.exitFullscreen():el.requestFullscreen?.(); },
+  })[d.act]?.();
+});
+$("#openSL").onclick=openShortlist; $("#scrim").onclick=closeDrawer;
+$("#handle").onclick=()=>$("#homes").classList.toggle("collapsed");
+$("#zin").onclick=()=>PZ.zoomAt(1.5,PZ.W()/2,PZ.H()/2,{speed:.16}); $("#zout").onclick=()=>PZ.zoomAt(1/1.5,PZ.W()/2,PZ.H()/2,{speed:.16}); $("#zfit").onclick=()=>PZ.fitAll(true);
+let tt; function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("on"),2200); }
+
+/* router: every plot has its own link */
+function route(){
+  const sm=location.hash.match(/^#\/s\/(\w+)/); if(sm){ openFromEmail(sm[1]); return; }
+  const lg=location.hash.match(/^#\/(privacy|cookies)$/); if(lg){ showLegal(lg[1]); return; } else $("#view-legal").classList.remove("on");
+  const m=location.hash.match(/^#\/plot\/(\d+)(?:\/(\w+))?/), st=location.hash.match(/^#\/street(?:\/(\d+))?/);
+  if(location.hash==="#/shortlist") showShortlist(); else { $("#view-compare").classList.remove("on"); $("#fpx").classList.remove("on"); }
+  if(location.hash==="#/"||!location.hash) S.fromSL=false;
+  if(m&&m[2]==="street"&&nativeStreet(+m[1])){ location.replace("#/street/"+m[1]); return; }
+  if(m){ showPlot(+m[1],m[2]); } else { $("#view-plot").classList.remove("on"); $("#view-plot").innerHTML=""; }
+  if(st){ showStreet(st[1]?+st[1]:null); } else if(!m){ nsvDestroy(); $("#view-street").classList.remove("on"); $("#view-street").innerHTML=""; }
+}
+if(!SITE.streetTourUrl){ $("#navStreet").remove(); $("#streetCta").remove(); }
+addEventListener("hashchange",route);
+
+/* demo bar */
+document.querySelectorAll("#demo [data-t]").forEach(b=>b.onclick=()=>{ document.body.dataset.theme=b.dataset.t; document.querySelectorAll("#demo [data-t]").forEach(x=>x.classList.toggle("on",x===b)); });
+$("#dHidden").onclick=()=>{ S.showHidden=!S.showHidden; $("#dHidden").textContent="Hidden plots: "+(S.showHidden?"on":"off"); refresh(true); };
+$("#dSaver").onclick=()=>$("#saver").classList.add("on"); $("#saver").onclick=()=>{ $("#saver").classList.remove("on"); kioskStill(); };
+{ const a=$("#dKiosk"); if(a){ a.textContent="Kiosk: "+(KIOSK?"on":"off"); a.href="?kiosk="+(KIOSK?"off":SITE.kiosk.key)+location.hash; } }
+$("#dHide").onclick=()=>$("#demo").style.display="none";
+let idle, idleReset; const wake=()=>{ clearTimeout(idle); idle=setTimeout(()=>$("#saver").classList.add("on"),SITE.screensaverAfterSec*1000);
+  if(KIOSK){ clearTimeout(idleReset); idleReset=setTimeout(()=>{ if(KS.cur()) kioskReset("idle"); },SITE.kiosk.idleResetMin*60000); } };
+["pointerdown","keydown","wheel"].forEach(ev=>addEventListener(ev,wake,{passive:true})); wake();
+
+/* boot */
+const img=$("#planImg");
+if(SITE.plan.bg) document.documentElement.style.setProperty("--map-bg",SITE.plan.bg);
+seedDemo(DATA.plots); applyRetention();
+if(KIOSK) addEventListener("pointerdown",()=>trackVisit(),{capture:true});   // a kiosk visit starts at the first tap, not when the page loads
+else if(consentValid()) trackVisit(); else setTimeout(showBanner,600);
+const boot=()=>{ PZ=makePanZoom($("#planWrap"),$("#plan"),img,{fit:"contain",max:SITE.plan.maxZoom,min:SITE.plan.minZoom||1,recentre:(SITE.plan.recentreAfterSec??1.2)*1000,onTap:e=>{ const pin=document.elementFromPoint(e.clientX,e.clientY)?.closest(".pin"); if(!pin) return; if(pin.dataset.block) openBlock(pin.dataset.block); else { openPeek(+pin.dataset.pin); syncList(+pin.dataset.pin); } }}); refresh(); route(); };
+img.complete&&img.naturalWidth?boot():img.onload=boot;
+addEventListener("resize",()=>PZ&&PZ.fitAll());
+</script>
+</body>
+</html>
